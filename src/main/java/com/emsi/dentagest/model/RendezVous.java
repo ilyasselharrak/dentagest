@@ -16,7 +16,7 @@ public class RendezVous {
     private LocalDateTime dateHeure;
 
     @Column(nullable = false)
-    private int duree; 
+    private int duree; // en minutes
 
     @Column(length = 255)
     private String motif;
@@ -31,14 +31,14 @@ public class RendezVous {
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "dentiste_id", nullable = false)
-    private Utilisateur dentiste;
+    private Dentiste dentiste;
 
     public RendezVous() {
         this.statut = StatutRendezVous.PLANIFIE;
     }
 
     public RendezVous(int id, LocalDateTime dateHeure, int duree, String motif,
-                      StatutRendezVous statut, Patient patient, Utilisateur dentiste) {
+            StatutRendezVous statut, Patient patient, Dentiste dentiste) {
         this.id = id;
         this.dateHeure = dateHeure;
         this.duree = duree;
@@ -48,31 +48,68 @@ public class RendezVous {
         this.dentiste = dentiste;
     }
 
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
+    public int getId() {
+        return id;
+    }
 
-    public LocalDateTime getDateHeure() { return dateHeure; }
-    public void setDateHeure(LocalDateTime dateHeure) { this.dateHeure = dateHeure; }
+    public void setId(int id) {
+        this.id = id;
+    }
 
-    public int getDuree() { return duree; }
-    public void setDuree(int duree) { this.duree = duree; }
+    public LocalDateTime getDateHeure() {
+        return dateHeure;
+    }
 
-    public String getMotif() { return motif; }
-    public void setMotif(String motif) { this.motif = motif; }
+    public void setDateHeure(LocalDateTime dateHeure) {
+        this.dateHeure = dateHeure;
+    }
 
-    public StatutRendezVous getStatut() { return statut; }
-    public void setStatut(StatutRendezVous statut) { this.statut = statut; }
+    public int getDuree() {
+        return duree;
+    }
 
-    public Patient getPatient() { return patient; }
-    public void setPatient(Patient patient) { this.patient = patient; }
+    public void setDuree(int duree) {
+        this.duree = duree;
+    }
 
-    public Utilisateur getDentiste() { return dentiste; }
-    public void setDentiste(Utilisateur dentiste) { this.dentiste = dentiste; }
+    public String getMotif() {
+        return motif;
+    }
+
+    public void setMotif(String motif) {
+        this.motif = motif;
+    }
+
+    public StatutRendezVous getStatut() {
+        return statut;
+    }
+
+    public void setStatut(StatutRendezVous statut) {
+        this.statut = statut;
+    }
+
+    public Patient getPatient() {
+        return patient;
+    }
+
+    public void setPatient(Patient patient) {
+        this.patient = patient;
+    }
+
+    public Dentiste getDentiste() {
+        return dentiste;
+    }
+
+    public void setDentiste(Dentiste dentiste) {
+        this.dentiste = dentiste;
+    }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof RendezVous that)) return false;
+        if (this == o)
+            return true;
+        if (!(o instanceof RendezVous that))
+            return false;
         return id == that.id;
     }
 

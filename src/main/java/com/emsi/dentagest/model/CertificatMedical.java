@@ -10,14 +10,20 @@ public class CertificatMedical extends DocumentMedical {
     @Column(name = "duree_repos_jours", nullable = false)
     private int dureeReposJours;
 
-    public CertificatMedical() {}
+    public CertificatMedical() {
+    }
 
     public CertificatMedical(int id, LocalDateTime date, String contenu,
-                             Consultation consultation, int dureeReposJours) {
+            Consultation consultation, int dureeReposJours) {
         super(id, date, contenu, consultation);
         this.dureeReposJours = dureeReposJours;
     }
 
-    public int getDureeReposJours() { return dureeReposJours; }
-    public void setDureeReposJours(int dureeReposJours) { this.dureeReposJours = dureeReposJours; }
+    public int getDureeReposJours() {
+        return dureeReposJours;
+    }
+
+    public void setDureeReposJours(int dureeReposJours) {
+        this.dureeReposJours = dureeReposJours;
+    }
 }

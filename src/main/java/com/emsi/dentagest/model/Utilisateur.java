@@ -5,6 +5,7 @@ import java.util.Objects;
 
 @Entity
 @Table(name = "utilisateurs")
+@Inheritance(strategy = InheritanceType.JOINED)
 public class Utilisateur {
 
     @Id
@@ -34,7 +35,8 @@ public class Utilisateur {
         this.actif = true;
     }
 
-    public Utilisateur(int id, String login, String motDePasseHash, Role role, String nom, String prenom, boolean actif) {
+    public Utilisateur(int id, String login, String motDePasseHash, Role role, String nom, String prenom,
+            boolean actif) {
         this.id = id;
         this.login = login;
         this.motDePasseHash = motDePasseHash;
@@ -44,31 +46,68 @@ public class Utilisateur {
         this.actif = actif;
     }
 
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
+    public int getId() {
+        return id;
+    }
 
-    public String getLogin() { return login; }
-    public void setLogin(String login) { this.login = login; }
+    public void setId(int id) {
+        this.id = id;
+    }
 
-    public String getMotDePasseHash() { return motDePasseHash; }
-    public void setMotDePasseHash(String motDePasseHash) { this.motDePasseHash = motDePasseHash; }
+    public String getLogin() {
+        return login;
+    }
 
-    public Role getRole() { return role; }
-    public void setRole(Role role) { this.role = role; }
+    public void setLogin(String login) {
+        this.login = login;
+    }
 
-    public String getNom() { return nom; }
-    public void setNom(String nom) { this.nom = nom; }
+    public String getMotDePasseHash() {
+        return motDePasseHash;
+    }
 
-    public String getPrenom() { return prenom; }
-    public void setPrenom(String prenom) { this.prenom = prenom; }
+    public void setMotDePasseHash(String motDePasseHash) {
+        this.motDePasseHash = motDePasseHash;
+    }
 
-    public boolean isActif() { return actif; }
-    public void setActif(boolean actif) { this.actif = actif; }
+    public Role getRole() {
+        return role;
+    }
+
+    public void setRole(Role role) {
+        this.role = role;
+    }
+
+    public String getNom() {
+        return nom;
+    }
+
+    public void setNom(String nom) {
+        this.nom = nom;
+    }
+
+    public String getPrenom() {
+        return prenom;
+    }
+
+    public void setPrenom(String prenom) {
+        this.prenom = prenom;
+    }
+
+    public boolean isActif() {
+        return actif;
+    }
+
+    public void setActif(boolean actif) {
+        this.actif = actif;
+    }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Utilisateur that)) return false;
+        if (this == o)
+            return true;
+        if (!(o instanceof Utilisateur that))
+            return false;
         return id == that.id && Objects.equals(login, that.login);
     }
 

@@ -50,8 +50,8 @@ public class Patient {
     }
 
     public Patient(int id, String numeroDossier, String nom, String prenom, String cin,
-                   LocalDate dateNaissance, String sexe, String telephone, String adresse,
-                   String antecedents, String allergies, boolean archive) {
+            LocalDate dateNaissance, String sexe, String telephone, String adresse,
+            String antecedents, String allergies, boolean archive) {
         this.id = id;
         this.numeroDossier = numeroDossier;
         this.nom = nom;
@@ -66,46 +66,108 @@ public class Patient {
         this.archive = archive;
     }
 
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
+    public int getId() {
+        return id;
+    }
 
-    public String getNumeroDossier() { return numeroDossier; }
-    public void setNumeroDossier(String numeroDossier) { this.numeroDossier = numeroDossier; }
+    public void setId(int id) {
+        this.id = id;
+    }
 
-    public String getNom() { return nom; }
-    public void setNom(String nom) { this.nom = nom; }
+    public String getNumeroDossier() {
+        return numeroDossier;
+    }
 
-    public String getPrenom() { return prenom; }
-    public void setPrenom(String prenom) { this.prenom = prenom; }
+    public void setNumeroDossier(String numeroDossier) {
+        this.numeroDossier = numeroDossier;
+    }
 
-    public String getCin() { return cin; }
-    public void setCin(String cin) { this.cin = cin; }
+    public String getNom() {
+        return nom;
+    }
 
-    public LocalDate getDateNaissance() { return dateNaissance; }
-    public void setDateNaissance(LocalDate dateNaissance) { this.dateNaissance = dateNaissance; }
+    public void setNom(String nom) {
+        this.nom = nom;
+    }
 
-    public String getSexe() { return sexe; }
-    public void setSexe(String sexe) { this.sexe = sexe; }
+    public String getPrenom() {
+        return prenom;
+    }
 
-    public String getTelephone() { return telephone; }
-    public void setTelephone(String telephone) { this.telephone = telephone; }
+    public void setPrenom(String prenom) {
+        this.prenom = prenom;
+    }
 
-    public String getAdresse() { return adresse; }
-    public void setAdresse(String adresse) { this.adresse = adresse; }
+    public String getCin() {
+        return cin;
+    }
 
-    public String getAntecedents() { return antecedents; }
-    public void setAntecedents(String antecedents) { this.antecedents = antecedents; }
+    public void setCin(String cin) {
+        this.cin = cin;
+    }
 
-    public String getAllergies() { return allergies; }
-    public void setAllergies(String allergies) { this.allergies = allergies; }
+    public LocalDate getDateNaissance() {
+        return dateNaissance;
+    }
 
-    public boolean isArchive() { return archive; }
-    public void setArchive(boolean archive) { this.archive = archive; }
+    public void setDateNaissance(LocalDate dateNaissance) {
+        this.dateNaissance = dateNaissance;
+    }
+
+    public String getSexe() {
+        return sexe;
+    }
+
+    public void setSexe(String sexe) {
+        this.sexe = sexe;
+    }
+
+    public String getTelephone() {
+        return telephone;
+    }
+
+    public void setTelephone(String telephone) {
+        this.telephone = telephone;
+    }
+
+    public String getAdresse() {
+        return adresse;
+    }
+
+    public void setAdresse(String adresse) {
+        this.adresse = adresse;
+    }
+
+    public String getAntecedents() {
+        return antecedents;
+    }
+
+    public void setAntecedents(String antecedents) {
+        this.antecedents = antecedents;
+    }
+
+    public String getAllergies() {
+        return allergies;
+    }
+
+    public void setAllergies(String allergies) {
+        this.allergies = allergies;
+    }
+
+    public boolean isArchive() {
+        return archive;
+    }
+
+    public void setArchive(boolean archive) {
+        this.archive = archive;
+    }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Patient patient)) return false;
+        if (this == o)
+            return true;
+        if (!(o instanceof Patient patient))
+            return false;
         return id == patient.id && Objects.equals(numeroDossier, patient.numeroDossier);
     }
 

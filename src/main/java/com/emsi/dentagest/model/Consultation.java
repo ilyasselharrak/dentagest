@@ -24,16 +24,17 @@ public class Consultation {
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "dentiste_id", nullable = false)
-    private Utilisateur dentiste;
+    private Dentiste dentiste;
 
     @OneToOne
     @JoinColumn(name = "rendez_vous_id", unique = true)
     private RendezVous rendezVous;
 
-    public Consultation() {}
+    public Consultation() {
+    }
 
     public Consultation(int id, LocalDateTime date, String observations,
-                        Patient patient, Utilisateur dentiste, RendezVous rendezVous) {
+            Patient patient, Dentiste dentiste, RendezVous rendezVous) {
         this.id = id;
         this.date = date;
         this.observations = observations;
@@ -42,28 +43,60 @@ public class Consultation {
         this.rendezVous = rendezVous;
     }
 
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
+    public int getId() {
+        return id;
+    }
 
-    public LocalDateTime getDate() { return date; }
-    public void setDate(LocalDateTime date) { this.date = date; }
+    public void setId(int id) {
+        this.id = id;
+    }
 
-    public String getObservations() { return observations; }
-    public void setObservations(String observations) { this.observations = observations; }
+    public LocalDateTime getDate() {
+        return date;
+    }
 
-    public Patient getPatient() { return patient; }
-    public void setPatient(Patient patient) { this.patient = patient; }
+    public void setDate(LocalDateTime date) {
+        this.date = date;
+    }
 
-    public Utilisateur getDentiste() { return dentiste; }
-    public void setDentiste(Utilisateur dentiste) { this.dentiste = dentiste; }
+    public String getObservations() {
+        return observations;
+    }
 
-    public RendezVous getRendezVous() { return rendezVous; }
-    public void setRendezVous(RendezVous rendezVous) { this.rendezVous = rendezVous; }
+    public void setObservations(String observations) {
+        this.observations = observations;
+    }
+
+    public Patient getPatient() {
+        return patient;
+    }
+
+    public void setPatient(Patient patient) {
+        this.patient = patient;
+    }
+
+    public Dentiste getDentiste() {
+        return dentiste;
+    }
+
+    public void setDentiste(Dentiste dentiste) {
+        this.dentiste = dentiste;
+    }
+
+    public RendezVous getRendezVous() {
+        return rendezVous;
+    }
+
+    public void setRendezVous(RendezVous rendezVous) {
+        this.rendezVous = rendezVous;
+    }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Consultation that)) return false;
+        if (this == o)
+            return true;
+        if (!(o instanceof Consultation that))
+            return false;
         return id == that.id;
     }
 

@@ -22,7 +22,8 @@ public abstract class DocumentMedical {
     @JoinColumn(name = "consultation_id", nullable = false)
     private Consultation consultation;
 
-    public DocumentMedical() {}
+    public DocumentMedical() {
+    }
 
     public DocumentMedical(int id, LocalDateTime date, String contenu, Consultation consultation) {
         this.id = id;
@@ -31,15 +32,35 @@ public abstract class DocumentMedical {
         this.consultation = consultation;
     }
 
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
+    public int getId() {
+        return id;
+    }
 
-    public LocalDateTime getDate() { return date; }
-    public void setDate(LocalDateTime date) { this.date = date; }
+    public void setId(int id) {
+        this.id = id;
+    }
 
-    public String getContenu() { return contenu; }
-    public void setContenu(String contenu) { this.contenu = contenu; }
+    public LocalDateTime getDate() {
+        return date;
+    }
 
-    public Consultation getConsultation() { return consultation; }
-    public void setConsultation(Consultation consultation) { this.consultation = consultation; }
+    public void setDate(LocalDateTime date) {
+        this.date = date;
+    }
+
+    public String getContenu() {
+        return contenu;
+    }
+
+    public void setContenu(String contenu) {
+        this.contenu = contenu;
+    }
+
+    public Consultation getConsultation() {
+        return consultation;
+    }
+
+    public void setConsultation(Consultation consultation) {
+        this.consultation = consultation;
+    }
 }

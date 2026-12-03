@@ -25,7 +25,8 @@ public class ActeRealise {
     @JoinColumn(name = "acte_id", nullable = false)
     private Acte acte;
 
-    public ActeRealise() {}
+    public ActeRealise() {
+    }
 
     public ActeRealise(int id, String dent, double prixApplique, Consultation consultation, Acte acte) {
         this.id = id;
@@ -35,25 +36,52 @@ public class ActeRealise {
         this.acte = acte;
     }
 
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
+    public int getId() {
+        return id;
+    }
 
-    public String getDent() { return dent; }
-    public void setDent(String dent) { this.dent = dent; }
+    public void setId(int id) {
+        this.id = id;
+    }
 
-    public double getPrixApplique() { return prixApplique; }
-    public void setPrixApplique(double prixApplique) { this.prixApplique = prixApplique; }
+    public String getDent() {
+        return dent;
+    }
 
-    public Consultation getConsultation() { return consultation; }
-    public void setConsultation(Consultation consultation) { this.consultation = consultation; }
+    public void setDent(String dent) {
+        this.dent = dent;
+    }
 
-    public Acte getActe() { return acte; }
-    public void setActe(Acte acte) { this.acte = acte; }
+    public double getPrixApplique() {
+        return prixApplique;
+    }
+
+    public void setPrixApplique(double prixApplique) {
+        this.prixApplique = prixApplique;
+    }
+
+    public Consultation getConsultation() {
+        return consultation;
+    }
+
+    public void setConsultation(Consultation consultation) {
+        this.consultation = consultation;
+    }
+
+    public Acte getActe() {
+        return acte;
+    }
+
+    public void setActe(Acte acte) {
+        this.acte = acte;
+    }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof ActeRealise that)) return false;
+        if (this == o)
+            return true;
+        if (!(o instanceof ActeRealise that))
+            return false;
         return id == that.id;
     }
 

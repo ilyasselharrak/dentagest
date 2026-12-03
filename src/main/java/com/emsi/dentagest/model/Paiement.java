@@ -26,7 +26,8 @@ public class Paiement {
     @JoinColumn(name = "facture_id", nullable = false)
     private Facture facture;
 
-    public Paiement() {}
+    public Paiement() {
+    }
 
     public Paiement(int id, LocalDateTime date, double montant, ModePaiement mode, Facture facture) {
         this.id = id;
@@ -36,25 +37,52 @@ public class Paiement {
         this.facture = facture;
     }
 
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
+    public int getId() {
+        return id;
+    }
 
-    public LocalDateTime getDate() { return date; }
-    public void setDate(LocalDateTime date) { this.date = date; }
+    public void setId(int id) {
+        this.id = id;
+    }
 
-    public double getMontant() { return montant; }
-    public void setMontant(double montant) { this.montant = montant; }
+    public LocalDateTime getDate() {
+        return date;
+    }
 
-    public ModePaiement getMode() { return mode; }
-    public void setMode(ModePaiement mode) { this.mode = mode; }
+    public void setDate(LocalDateTime date) {
+        this.date = date;
+    }
 
-    public Facture getFacture() { return facture; }
-    public void setFacture(Facture facture) { this.facture = facture; }
+    public double getMontant() {
+        return montant;
+    }
+
+    public void setMontant(double montant) {
+        this.montant = montant;
+    }
+
+    public ModePaiement getMode() {
+        return mode;
+    }
+
+    public void setMode(ModePaiement mode) {
+        this.mode = mode;
+    }
+
+    public Facture getFacture() {
+        return facture;
+    }
+
+    public void setFacture(Facture facture) {
+        this.facture = facture;
+    }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Paiement paiement)) return false;
+        if (this == o)
+            return true;
+        if (!(o instanceof Paiement paiement))
+            return false;
         return id == paiement.id;
     }
 

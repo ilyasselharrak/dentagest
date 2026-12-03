@@ -20,7 +20,8 @@ public class Acte {
     @Column(nullable = false)
     private double tarif;
 
-    public Acte() {}
+    public Acte() {
+    }
 
     public Acte(int id, String code, String libelle, double tarif) {
         this.id = id;
@@ -29,22 +30,44 @@ public class Acte {
         this.tarif = tarif;
     }
 
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
+    public int getId() {
+        return id;
+    }
 
-    public String getCode() { return code; }
-    public void setCode(String code) { this.code = code; }
+    public void setId(int id) {
+        this.id = id;
+    }
 
-    public String getLibelle() { return libelle; }
-    public void setLibelle(String libelle) { this.libelle = libelle; }
+    public String getCode() {
+        return code;
+    }
 
-    public double getTarif() { return tarif; }
-    public void setTarif(double tarif) { this.tarif = tarif; }
+    public void setCode(String code) {
+        this.code = code;
+    }
+
+    public String getLibelle() {
+        return libelle;
+    }
+
+    public void setLibelle(String libelle) {
+        this.libelle = libelle;
+    }
+
+    public double getTarif() {
+        return tarif;
+    }
+
+    public void setTarif(double tarif) {
+        this.tarif = tarif;
+    }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Acte acte)) return false;
+        if (this == o)
+            return true;
+        if (!(o instanceof Acte acte))
+            return false;
         return id == acte.id && Objects.equals(code, acte.code);
     }
 

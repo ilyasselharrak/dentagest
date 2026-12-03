@@ -34,7 +34,7 @@ public class Facture {
     }
 
     public Facture(int id, String numero, LocalDateTime date, double montantTotal,
-                   StatutFacture statut, Consultation consultation) {
+            StatutFacture statut, Consultation consultation) {
         this.id = id;
         this.numero = numero;
         this.date = date;
@@ -43,28 +43,60 @@ public class Facture {
         this.consultation = consultation;
     }
 
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
+    public int getId() {
+        return id;
+    }
 
-    public String getNumero() { return numero; }
-    public void setNumero(String numero) { this.numero = numero; }
+    public void setId(int id) {
+        this.id = id;
+    }
 
-    public LocalDateTime getDate() { return date; }
-    public void setDate(LocalDateTime date) { this.date = date; }
+    public String getNumero() {
+        return numero;
+    }
 
-    public double getMontantTotal() { return montantTotal; }
-    public void setMontantTotal(double montantTotal) { this.montantTotal = montantTotal; }
+    public void setNumero(String numero) {
+        this.numero = numero;
+    }
 
-    public StatutFacture getStatut() { return statut; }
-    public void setStatut(StatutFacture statut) { this.statut = statut; }
+    public LocalDateTime getDate() {
+        return date;
+    }
 
-    public Consultation getConsultation() { return consultation; }
-    public void setConsultation(Consultation consultation) { this.consultation = consultation; }
+    public void setDate(LocalDateTime date) {
+        this.date = date;
+    }
+
+    public double getMontantTotal() {
+        return montantTotal;
+    }
+
+    public void setMontantTotal(double montantTotal) {
+        this.montantTotal = montantTotal;
+    }
+
+    public StatutFacture getStatut() {
+        return statut;
+    }
+
+    public void setStatut(StatutFacture statut) {
+        this.statut = statut;
+    }
+
+    public Consultation getConsultation() {
+        return consultation;
+    }
+
+    public void setConsultation(Consultation consultation) {
+        this.consultation = consultation;
+    }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Facture facture)) return false;
+        if (this == o)
+            return true;
+        if (!(o instanceof Facture facture))
+            return false;
         return id == facture.id && Objects.equals(numero, facture.numero);
     }
 

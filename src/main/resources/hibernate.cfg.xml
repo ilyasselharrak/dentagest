@@ -23,6 +23,7 @@
     <!-- <mapping class="com.emsi.dentagest.model.Patient"/> -->
     <!-- Déclaration des entités Hibernate -->
     <mapping class="com.emsi.dentagest.model.Utilisateur"/>
+    <mapping class="com.emsi.dentagest.model.Dentiste"/>
     <mapping class="com.emsi.dentagest.model.Patient"/>
     <mapping class="com.emsi.dentagest.model.RendezVous"/>
     <mapping class="com.emsi.dentagest.model.Consultation"/>

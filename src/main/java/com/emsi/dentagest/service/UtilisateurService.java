@@ -1,0 +1,193 @@
+
+package com.emsi.dentagest.service;
+
+import com.emsi.dentagest.dao.api.UtilisateurDAO;
+import com.emsi.dentagest.dao.impl.UtilisateurDAOImpl;
+import com.emsi.dentagest.model.Utilisateur;
+import com.emsi.dentagest.util.PasswordUtil;
+
+import java.util.List;
+import java.util.Optional;
+
+public class UtilisateurService {
+
+    private final UtilisateurDAO utilisateurDAO;
+
+    public UtilisateurService() {
+        this.utilisateurDAO = new UtilisateurDAOImpl();
+    }
+
+ 
+
+    public List<Utilisateur> obtenirTous() {
+        return utilisateurDAO.trouverTous();
+    }
+
+    public Optional<Utilisateur> obtenirParId(int id) {
+        return utilisateurDAO.trouverParId(id);
+    }
+
+    public void ajouter(Utilisateur utilisateur, String motDePasse) {
+
+        verifierUtilisateur(utilisateur);
+
+        if (motDePasse == null || motDePasse.isBlank()) {
+            throw new IllegalArgumentException(
+                "Le mot de passe est obligatoire."
+            );
+        }
+
+        String login = utilisateur.getLogin().trim();
+
+        if (utilisateurDAO.trouverParLogin(login).isPresent()) {
+            throw new IllegalArgumentException(
+                "Ce login est déjà utilisé."
+            );
+        }
+
+        utilisateur.setLogin(login);
+
+        utilisateur.setMotDePasseHash(
+            PasswordUtil.hacher(motDePasse)
+        );
+
+        utilisateur.setActif(true);
+
+        utilisateurDAO.enregistrer(utilisateur);
+    }
+
+    public void modifier(Utilisateur utilisateur) {
+
+        verifierUtilisateur(utilisateur);
+
+        Optional<Utilisateur> existant =  utilisateurDAO.trouverParId(utilisateur.getId());
+
+        if (existant.isEmpty()) {
+            throw new IllegalArgumentException(
+                "Utilisateur introuvable."
+            );
+        }
+
+        String nouveauLogin = utilisateur.getLogin().trim();
+
+        Optional<Utilisateur> utilisateurAvecLogin =
+            utilisateurDAO.trouverParLogin(nouveauLogin);
+
+        if (utilisateurAvecLogin.isPresent()
+                && utilisateurAvecLogin.get().getId()
+                    != utilisateur.getId()) {
+
+            throw new IllegalArgumentException(
+                "Ce login est déjà utilisé par un autre utilisateur."
+            );
+        }
+
+        utilisateur.setLogin(nouveauLogin);
+
+        utilisateur.setMotDePasseHash(
+            existant.get().getMotDePasseHash()
+        );
+
+        utilisateurDAO.modifier(utilisateur);
+    }
+
+ 
+
+    public void changerMotDePasse(
+            int id,
+            String nouveauMotDePasse) {
+
+        if (nouveauMotDePasse == null ||
+                nouveauMotDePasse.isBlank()) {
+
+            throw new IllegalArgumentException(
+                "Le nouveau mot de passe est obligatoire."
+            );
+        }
+
+        Utilisateur utilisateur = obtenirParId(id)
+            .orElseThrow(() -> new IllegalArgumentException(
+                "Utilisateur introuvable."
+            ));
+
+        utilisateur.setMotDePasseHash(
+            PasswordUtil.hacher(nouveauMotDePasse)
+        );
+
+        utilisateurDAO.modifier(utilisateur);
+    }
+
+   
+
+    public void desactiver(int id) {
+
+        verifierExistence(id);
+
+        utilisateurDAO.desactiver(id);
+    }
+
+    public void activer(int id) {
+
+        verifierExistence(id);
+
+        utilisateurDAO.activer(id);
+    }
+
+
+    public void supprimer(int id) {
+
+        verifierExistence(id);
+
+        utilisateurDAO.supprimer(id);
+    }
+
+
+    private void verifierExistence(int id) {
+
+        if (obtenirParId(id).isEmpty()) {
+            throw new IllegalArgumentException(
+                "Utilisateur introuvable."
+            );
+        }
+    }
+
+
+    private void verifierUtilisateur(Utilisateur utilisateur) {
+
+        if (utilisateur == null) {
+            throw new IllegalArgumentException(
+                "L'utilisateur est obligatoire."
+            );
+        }
+
+        if (utilisateur.getLogin() == null ||
+                utilisateur.getLogin().isBlank()) {
+
+            throw new IllegalArgumentException(
+                "Le login est obligatoire."
+            );
+        }
+
+        if (utilisateur.getNom() == null ||
+                utilisateur.getNom().isBlank()) {
+
+            throw new IllegalArgumentException(
+                "Le nom est obligatoire."
+            );
+        }
+
+        if (utilisateur.getPrenom() == null ||
+                utilisateur.getPrenom().isBlank()) {
+
+            throw new IllegalArgumentException(
+                "Le prénom est obligatoire."
+            );
+        }
+
+        if (utilisateur.getRole() == null) {
+            throw new IllegalArgumentException(
+                "Le rôle est obligatoire."
+            );
+        }
+    }
+}

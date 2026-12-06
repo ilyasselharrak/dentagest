@@ -28,7 +28,6 @@ public class LoginFrame extends JFrame {
 
     private JTextField loginField;
     private JPasswordField passwordField;
-    private JCheckBox rememberCheckBox;
     private JButton loginButton;
 
     public LoginFrame() {
@@ -58,7 +57,7 @@ public class LoginFrame extends JFrame {
                 new FlowLayout(FlowLayout.LEFT, 25, 25));
         header.setOpaque(false);
 
-        JLabel logo = new JLabel("+");
+        JLabel logo = new JLabel("✚");
         logo.setFont(new Font("Segoe UI", Font.BOLD, 38));
         logo.setForeground(Color.WHITE);
 
@@ -146,67 +145,24 @@ public class LoginFrame extends JFrame {
         passwordField = new JPasswordField();
         styleTextField(passwordField);
         passwordField.setEchoChar('•');
-        passwordField.setToolTipText(
-                "Entrez votre mot de passe");
+        passwordField.setToolTipText("Entrez votre mot de passe");
 
-        rememberCheckBox = new JCheckBox(
-                "Se souvenir de moi");
-
-        rememberCheckBox.setFont(
-                new Font("Segoe UI", Font.PLAIN, 13));
-        rememberCheckBox.setForeground(grisTexte);
-        rememberCheckBox.setBackground(Color.WHITE);
-        rememberCheckBox.setFocusPainted(false);
-
-        JLabel forgotPassword = new JLabel(
-                "Mot de passe oublié ?");
-
-        forgotPassword.setFont(
-                new Font("Segoe UI", Font.BOLD, 12));
-        forgotPassword.setForeground(vertPrincipal);
-        forgotPassword.setCursor(
-                new Cursor(Cursor.HAND_CURSOR));
-
-        forgotPassword.addMouseListener(new MouseAdapter() {
-
-            @Override
-            public void mouseClicked(MouseEvent e) {
-
-                JOptionPane.showMessageDialog(
-                        LoginFrame.this,
-                        "La fonctionnalité de récupération du mot "
-                                + "de passe sera ajoutée prochainement.",
-                        "Mot de passe oublié",
-                        JOptionPane.INFORMATION_MESSAGE);
-            }
-        });
 
         JPanel optionsPanel = new JPanel(
                 new BorderLayout());
 
         optionsPanel.setBackground(Color.WHITE);
-        optionsPanel.add(
-                rememberCheckBox,
-                BorderLayout.WEST);
-        optionsPanel.add(
-                forgotPassword,
-                BorderLayout.EAST);
-
+    
         loginButton = new JButton("Se connecter");
 
-        loginButton.setFont(
-                new Font("Segoe UI", Font.BOLD, 16));
+        loginButton.setFont(new Font("Segoe UI", Font.BOLD, 16));
         loginButton.setForeground(Color.WHITE);
         loginButton.setBackground(vertPrincipal);
         loginButton.setFocusPainted(false);
         loginButton.setBorderPainted(false);
-        loginButton.setCursor(
-                new Cursor(Cursor.HAND_CURSOR));
-        loginButton.setPreferredSize(
-                new Dimension(300, 52));
-        loginButton.setMaximumSize(
-                new Dimension(Integer.MAX_VALUE, 52));
-
+        loginButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        loginButton.setPreferredSize(new Dimension(300, 52));
+        loginButton.setMaximumSize(new Dimension(Integer.MAX_VALUE, 52));
         loginButton.addMouseListener(new MouseAdapter() {
 
             @Override
@@ -225,8 +181,7 @@ public class LoginFrame extends JFrame {
         JLabel footer = new JLabel(
                 "DentaGest © 2026 - Gestion de Cabinet Dentaire");
 
-        footer.setFont(
-                new Font("Segoe UI", Font.PLAIN, 11));
+        footer.setFont(new Font("Segoe UI", Font.PLAIN, 11));
         footer.setForeground(Color.GRAY);
         footer.setAlignmentX(Component.CENTER_ALIGNMENT);
 
@@ -342,9 +297,6 @@ public class LoginFrame extends JFrame {
 
         }
     
-
-
-
 private class ImagePanel extends JPanel {
 
     private BufferedImage image;

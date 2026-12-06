@@ -1,7 +1,6 @@
 package com.emsi.dentagest.util;
 
 import com.emsi.dentagest.model.Utilisateur;
-import com.emsi.dentagest.ui.auth.LoginFrame;;
 
 public class SessionUtilisateur {
 

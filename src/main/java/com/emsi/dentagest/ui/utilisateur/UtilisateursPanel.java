@@ -1,17 +1,18 @@
+
 package com.emsi.dentagest.ui.utilisateur;
 
 import com.emsi.dentagest.model.Utilisateur;
 import com.emsi.dentagest.service.UtilisateurService;
 import com.emsi.dentagest.util.SessionUtilisateur;
 
+import org.kordamp.ikonli.fontawesome5.FontAwesomeSolid;
+import org.kordamp.ikonli.swing.FontIcon;
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
-import javax.swing.table.DefaultTableCellRenderer;
-import javax.swing.table.DefaultTableModel;
-import javax.swing.table.TableRowSorter;
-
+import javax.swing.table.*;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -19,7 +20,7 @@ import java.util.List;
 
 public class UtilisateursPanel extends JPanel {
 
-    private final UtilisateurService utilisateurService = new UtilisateurService();
+    private final UtilisateurService service = new UtilisateurService();
 
     private JTable tableau;
     private DefaultTableModel modele;
@@ -29,16 +30,9 @@ public class UtilisateursPanel extends JPanel {
     private JComboBox<String> roleComboBox;
     private JLabel compteurLabel;
 
-    private BoutonModerne modifierButton;
-    private BoutonModerne statutButton;
-    private BoutonModerne supprimerButton;
+    private BoutonModerne modifierButton, statutButton, supprimerButton;
 
-    private static final int COL_ID = 0;
-    private static final int COL_NOM = 1;
-    private static final int COL_PRENOM = 2;
-    private static final int COL_LOGIN = 3;
-    private static final int COL_ROLE = 4;
-    private static final int COL_STATUT = 5;
+    private static final int ID = 0, NOM = 1, PRENOM = 2, LOGIN = 3, ROLE = 4, STATUT = 5;
 
     private static final Color VERT_FONCE = new Color(13, 75, 62);
     private static final Color VERT = new Color(22, 135, 105);
@@ -57,45 +51,32 @@ public class UtilisateursPanel extends JPanel {
 
         add(creerEntete(), BorderLayout.NORTH);
         add(creerCarteTableau(), BorderLayout.CENTER);
-
         chargerUtilisateurs();
     }
 
     private JPanel creerEntete() {
-        JPanel panel = new JPanel(new BorderLayout(10, 0));
+        JPanel panel = new JPanel(new BorderLayout());
         panel.setOpaque(false);
 
-        JPanel titrePanel = new JPanel();
-        titrePanel.setLayout(new BoxLayout(titrePanel, BoxLayout.Y_AXIS));
-        titrePanel.setOpaque(false);
+        JPanel titres = new JPanel();
+        titres.setLayout(new BoxLayout(titres, BoxLayout.Y_AXIS));
+        titres.setOpaque(false);
 
-        JLabel titre = new JLabel("Gestion des utilisateurs");
-        titre.setFont(new Font("Segoe UI", Font.BOLD, 26));
-        titre.setForeground(VERT_FONCE);
-        titre.setAlignmentX(LEFT_ALIGNMENT);
+        JLabel titre = label("Gestion des utilisateurs", 26, Font.BOLD, VERT_FONCE);
+        JLabel description = label("Gérez les comptes, les rôles et les accès.", 14, Font.PLAIN, TEXTE_CLAIR);
 
-        JLabel description = new JLabel("Gérez les comptes, les rôles et les accès.");
-        description.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        description.setForeground(TEXTE_CLAIR);
-        description.setAlignmentX(LEFT_ALIGNMENT);
+        titres.add(titre);
+        titres.add(Box.createVerticalStrut(4));
+        titres.add(description);
 
-        titrePanel.add(titre);
-        titrePanel.add(Box.createVerticalStrut(4));
-        titrePanel.add(description);
+        BoutonModerne ajouter = bouton(
+                "Ajouter un utilisateur", VERT, Color.WHITE,
+                FontAwesomeSolid.USER_PLUS, 16
+        );
+        ajouter.addActionListener(e -> ajouterUtilisateur());
 
-        BoutonModerne ajouterButton = new BoutonModerne(
-                "+  Ajouter un utilisateur",
-                VERT,
-                Color.WHITE);
-
-        ajouterButton.addActionListener(e -> ajouterUtilisateur());
-
-        JPanel droite = new JPanel(new GridBagLayout());
-        droite.setOpaque(false);
-        droite.add(ajouterButton);
-
-        panel.add(titrePanel, BorderLayout.WEST);
-        panel.add(droite, BorderLayout.EAST);
+        panel.add(titres, BorderLayout.WEST);
+        panel.add(ajouter, BorderLayout.EAST);
         return panel;
     }
 
@@ -107,6 +88,7 @@ public class UtilisateursPanel extends JPanel {
         carte.add(creerBarreRecherche(), BorderLayout.NORTH);
         carte.add(creerTableau(), BorderLayout.CENTER);
         carte.add(creerBarreActions(), BorderLayout.SOUTH);
+
         return carte;
     }
 
@@ -117,20 +99,12 @@ public class UtilisateursPanel extends JPanel {
         rechercheField = new ChampRecherche("Rechercher par nom, prénom ou login…");
         rechercheField.setPreferredSize(new Dimension(320, 40));
         rechercheField.getDocument().addDocumentListener(new DocumentListener() {
-            public void insertUpdate(DocumentEvent e) {
-                appliquerFiltres();
-            }
-
-            public void removeUpdate(DocumentEvent e) {
-                appliquerFiltres();
-            }
-
-            public void changedUpdate(DocumentEvent e) {
-                appliquerFiltres();
-            }
+            public void insertUpdate(DocumentEvent e) { appliquerFiltres(); }
+            public void removeUpdate(DocumentEvent e) { appliquerFiltres(); }
+            public void changedUpdate(DocumentEvent e) { appliquerFiltres(); }
         });
 
-        roleComboBox = new JComboBox<>(new String[] {
+        roleComboBox = new JComboBox<>(new String[]{
                 TOUS_LES_ROLES, "ADMINISTRATEUR", "DENTISTE", "SECRETAIRE"
         });
         roleComboBox.setFont(new Font("Segoe UI", Font.PLAIN, 13));
@@ -143,10 +117,10 @@ public class UtilisateursPanel extends JPanel {
         return panel;
     }
 
-    private JComponent creerTableau() {
-        String[] colonnes = { "ID", "Nom", "Prénom", "Login", "Rôle", "Statut" };
-
-        modele = new DefaultTableModel(colonnes, 0) {
+    private JScrollPane creerTableau() {
+        modele = new DefaultTableModel(
+                new String[]{"ID", "Nom", "Prénom", "Login", "Rôle", "Statut"}, 0
+        ) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
@@ -169,29 +143,29 @@ public class UtilisateursPanel extends JPanel {
         tableau.setFocusable(false);
 
         tableau.setDefaultRenderer(Object.class, new TexteRenderer());
-        tableau.getColumnModel().getColumn(COL_ROLE).setCellRenderer(new BadgeRenderer());
-        tableau.getColumnModel().getColumn(COL_STATUT).setCellRenderer(new BadgeRenderer());
+        tableau.getColumnModel().getColumn(ROLE).setCellRenderer(new BadgeRenderer());
+        tableau.getColumnModel().getColumn(STATUT).setCellRenderer(new BadgeRenderer());
 
-        tableau.getTableHeader().setDefaultRenderer(new EnteteRenderer());
-        tableau.getTableHeader().setPreferredSize(new Dimension(0, 44));
-        tableau.getTableHeader().setReorderingAllowed(false);
+        JTableHeader header = tableau.getTableHeader();
+        header.setDefaultRenderer(new EnteteRenderer());
+        header.setPreferredSize(new Dimension(0, 44));
+        header.setReorderingAllowed(false);
 
-        tableau.getColumnModel().getColumn(COL_NOM).setPreferredWidth(150);
-        tableau.getColumnModel().getColumn(COL_PRENOM).setPreferredWidth(150);
-        tableau.getColumnModel().getColumn(COL_LOGIN).setPreferredWidth(160);
-        tableau.getColumnModel().getColumn(COL_ROLE).setPreferredWidth(170);
-        tableau.getColumnModel().getColumn(COL_STATUT).setPreferredWidth(110);
+        int[] largeurs = {0, 150, 150, 160, 170, 110};
+        for (int i = 1; i < largeurs.length; i++)
+            tableau.getColumnModel().getColumn(i).setPreferredWidth(largeurs[i]);
 
-        tableau.removeColumn(tableau.getColumnModel().getColumn(COL_ID));
+        tableau.removeColumn(tableau.getColumnModel().getColumn(ID));
 
         trieur = new TableRowSorter<>(modele);
         tableau.setRowSorter(trieur);
 
-        JScrollPane scrollPane = new JScrollPane(tableau);
-        scrollPane.setBorder(BorderFactory.createLineBorder(BORDURE));
-        scrollPane.getViewport().setBackground(Color.WHITE);
-        scrollPane.getVerticalScrollBar().setUnitIncrement(16);
-        return scrollPane;
+        JScrollPane scroll = new JScrollPane(tableau);
+        scroll.setBorder(BorderFactory.createLineBorder(BORDURE));
+        scroll.getViewport().setBackground(Color.WHITE);
+        scroll.getVerticalScrollBar().setUnitIncrement(16);
+
+        return scroll;
     }
 
     private JPanel creerBarreActions() {
@@ -202,20 +176,19 @@ public class UtilisateursPanel extends JPanel {
         JPanel boutons = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 8));
         boutons.setOpaque(false);
 
-        modifierButton = new BoutonModerne("Modifier", new Color(49, 103, 151), Color.WHITE);
-        statutButton = new BoutonModerne("Activer / Désactiver", new Color(190, 135, 40), Color.WHITE);
-        supprimerButton = new BoutonModerne("Supprimer", new Color(190, 70, 70), Color.WHITE);
-        BoutonModerne actualiserButton = new BoutonModerne("Actualiser", new Color(232, 238, 235), VERT_FONCE);
+        modifierButton = bouton("Modifier", new Color(49, 103, 151), Color.WHITE,
+                FontAwesomeSolid.EDIT, 15);
+        statutButton = bouton("Activer / Désactiver", new Color(190, 135, 40), Color.WHITE,
+                FontAwesomeSolid.USER_CHECK, 15);
+        supprimerButton = bouton("Supprimer", new Color(190, 70, 70), Color.WHITE,
+                FontAwesomeSolid.TRASH_ALT, 15);
+        BoutonModerne actualiser = bouton("Actualiser", new Color(232, 238, 235), VERT_FONCE,
+                FontAwesomeSolid.SYNC_ALT, 15);
 
         modifierButton.addActionListener(e -> modifierUtilisateur());
         statutButton.addActionListener(e -> changerStatutUtilisateur());
         supprimerButton.addActionListener(e -> supprimerUtilisateur());
-        actualiserButton.addActionListener(e -> chargerUtilisateurs());
-
-        boutons.add(modifierButton);
-        boutons.add(statutButton);
-        boutons.add(supprimerButton);
-        boutons.add(actualiserButton);
+        actualiser.addActionListener(e -> chargerUtilisateurs());
 
         modifierButton.setEnabled(false);
         statutButton.setEnabled(false);
@@ -230,9 +203,12 @@ public class UtilisateursPanel extends JPanel {
             }
         });
 
-        compteurLabel = new JLabel(" ");
-        compteurLabel.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        compteurLabel.setForeground(TEXTE_CLAIR);
+        boutons.add(modifierButton);
+        boutons.add(statutButton);
+        boutons.add(supprimerButton);
+        boutons.add(actualiser);
+
+        compteurLabel = label("", 12, Font.PLAIN, TEXTE_CLAIR);
 
         panel.add(boutons, BorderLayout.WEST);
         panel.add(compteurLabel, BorderLayout.EAST);
@@ -240,29 +216,22 @@ public class UtilisateursPanel extends JPanel {
     }
 
     private void appliquerFiltres() {
-        if (trieur == null) {
-            return;
-        }
+        if (trieur == null) return;
 
         String recherche = rechercheField.getText().trim().toLowerCase();
-        String roleSelectionne = (String) roleComboBox.getSelectedItem();
+        String role = (String) roleComboBox.getSelectedItem();
 
         trieur.setRowFilter(new RowFilter<DefaultTableModel, Integer>() {
             @Override
-            public boolean include(Entry<? extends DefaultTableModel, ? extends Integer> entry) {
-                String nom = entry.getStringValue(COL_NOM).toLowerCase();
-                String prenom = entry.getStringValue(COL_PRENOM).toLowerCase();
-                String login = entry.getStringValue(COL_LOGIN).toLowerCase();
-                String role = entry.getStringValue(COL_ROLE);
+            public boolean include(Entry<? extends DefaultTableModel, ? extends Integer> e) {
+                boolean texte = e.getStringValue(NOM).toLowerCase().contains(recherche)
+                        || e.getStringValue(PRENOM).toLowerCase().contains(recherche)
+                        || e.getStringValue(LOGIN).toLowerCase().contains(recherche);
 
-                boolean correspondRecherche = nom.contains(recherche)
-                        || prenom.contains(recherche)
-                        || login.contains(recherche);
+                boolean roleOK = TOUS_LES_ROLES.equals(role)
+                        || e.getStringValue(ROLE).equals(role);
 
-                boolean correspondRole = TOUS_LES_ROLES.equals(roleSelectionne)
-                        || role.equals(roleSelectionne);
-
-                return correspondRecherche && correspondRole;
+                return texte && roleOK;
             }
         });
 
@@ -270,9 +239,8 @@ public class UtilisateursPanel extends JPanel {
     }
 
     private void mettreAJourCompteur() {
-        if (compteurLabel == null || trieur == null) {
-            return;
-        }
+        if (compteurLabel == null || trieur == null) return;
+
         int n = trieur.getViewRowCount();
         compteurLabel.setText(n + (n > 1 ? " utilisateurs" : " utilisateur"));
     }
@@ -281,16 +249,11 @@ public class UtilisateursPanel extends JPanel {
         try {
             modele.setRowCount(0);
 
-            List<Utilisateur> utilisateurs = utilisateurService.obtenirTous();
-
-            for (Utilisateur utilisateur : utilisateurs) {
-                modele.addRow(new Object[] {
-                        utilisateur.getId(),
-                        utilisateur.getNom(),
-                        utilisateur.getPrenom(),
-                        utilisateur.getLogin(),
-                        utilisateur.getRole().name(),
-                        utilisateur.isActif() ? "Actif" : "Inactif"
+            List<Utilisateur> utilisateurs = service.obtenirTous();
+            for (Utilisateur u : utilisateurs) {
+                modele.addRow(new Object[]{
+                        u.getId(), u.getNom(), u.getPrenom(), u.getLogin(),
+                        u.getRole().name(), u.isActif() ? "Actif" : "Inactif"
                 });
             }
 
@@ -298,12 +261,7 @@ public class UtilisateursPanel extends JPanel {
             mettreAJourCompteur();
 
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Impossible de charger les utilisateurs.",
-                    "Erreur",
-                    JOptionPane.ERROR_MESSAGE);
-            e.printStackTrace();
+            afficherErreur("Impossible de charger les utilisateurs.", e);
         }
     }
 
@@ -311,162 +269,142 @@ public class UtilisateursPanel extends JPanel {
         int ligne = tableau.getSelectedRow();
 
         if (ligne == -1) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Veuillez sélectionner un utilisateur.",
-                    "Aucune sélection",
-                    JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Veuillez sélectionner un utilisateur.",
+                    "Aucune sélection", JOptionPane.WARNING_MESSAGE);
             return null;
         }
 
         int ligneModele = tableau.convertRowIndexToModel(ligne);
-        int id = (int) modele.getValueAt(ligneModele, COL_ID);
+        int id = (int) modele.getValueAt(ligneModele, ID);
 
-        return utilisateurService.obtenirParId(id).orElse(null);
+        return service.obtenirParId(id).orElse(null);
+    }
+
+    private void ajouterUtilisateur() {
+        UtilisateurFormDialog dialog = new UtilisateurFormDialog(
+                SwingUtilities.getWindowAncestor(this),
+                "Ajouter un utilisateur", null
+        );
+        dialog.setVisible(true);
+
+        if (!dialog.estValide()) return;
+
+        try {
+            service.ajouter(dialog.getUtilisateur(), dialog.getMotDePasse());
+            chargerUtilisateurs();
+            succes("Utilisateur ajouté avec succès.");
+        } catch (Exception e) {
+            afficherErreur(e.getMessage(), e);
+        }
     }
 
     private void modifierUtilisateur() {
-
-        Utilisateur utilisateur = obtenirUtilisateurSelectionne();
-
-        if (utilisateur == null) {
-            return;
-        }
+        Utilisateur u = obtenirUtilisateurSelectionne();
+        if (u == null) return;
 
         UtilisateurFormDialog dialog = new UtilisateurFormDialog(
                 SwingUtilities.getWindowAncestor(this),
-                "Modifier un utilisateur",
-                utilisateur);
-
+                "Modifier un utilisateur", u
+        );
         dialog.setVisible(true);
 
-        if (!dialog.estValide()) {
-            return;
-        }
+        if (!dialog.estValide()) return;
 
         try {
-
-            utilisateurService.modifier(dialog.getUtilisateur(), dialog.getMotDePasse());
-
+            service.modifier(dialog.getUtilisateur(), dialog.getMotDePasse());
             chargerUtilisateurs();
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Utilisateur modifié avec succès.",
-                    "Succès",
-                    JOptionPane.INFORMATION_MESSAGE);
-
+            succes("Utilisateur modifié avec succès.");
         } catch (Exception e) {
-            afficherErreur(e);
+            afficherErreur(e.getMessage(), e);
         }
     }
 
     private void changerStatutUtilisateur() {
-        Utilisateur utilisateur = obtenirUtilisateurSelectionne();
-        if (utilisateur == null) {
-            return;
-        }
+        Utilisateur u = obtenirUtilisateurSelectionne();
+        if (u == null) return;
 
-        int confirmation = JOptionPane.showConfirmDialog(
-                this,
-                utilisateur.isActif()
-                        ? "Voulez-vous désactiver cet utilisateur ?"
-                        : "Voulez-vous activer cet utilisateur ?",
-                "Confirmation",
-                JOptionPane.YES_NO_OPTION);
+        String message = u.isActif()
+                ? "Voulez-vous désactiver cet utilisateur ?"
+                : "Voulez-vous activer cet utilisateur ?";
 
-        if (confirmation != JOptionPane.YES_OPTION) {
-            return;
-        }
+        if (JOptionPane.showConfirmDialog(this, message, "Confirmation",
+                JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return;
 
         try {
-            if (utilisateur.isActif()) {
-                Utilisateur utilisateurConnecte = SessionUtilisateur.getUtilisateurConnecte();
-                if (utilisateurConnecte != null && utilisateur.getId() == utilisateurConnecte.getId()) {
+            if (u.isActif()) {
+                Utilisateur connecte = SessionUtilisateur.getUtilisateurConnecte();
 
-                    JOptionPane.showMessageDialog(
-                            this,
-                            "Vous ne pouvez pas desactiver votre propre compte.",
-                            "Action interdite",
-                            JOptionPane.WARNING_MESSAGE);
-
+                if (connecte != null && u.getId() == connecte.getId()) {
+                    JOptionPane.showMessageDialog(this,
+                            "Vous ne pouvez pas désactiver votre propre compte.",
+                            "Action interdite", JOptionPane.WARNING_MESSAGE);
                     return;
                 }
-                utilisateurService.desactiver(utilisateur.getId());
-            } else {
 
-                utilisateurService.activer(utilisateur.getId());
+                service.desactiver(u.getId());
+            } else {
+                service.activer(u.getId());
             }
 
             chargerUtilisateurs();
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Statut modifié avec succès.",
-                    "Succès",
-                    JOptionPane.INFORMATION_MESSAGE);
+            succes("Statut modifié avec succès.");
 
         } catch (Exception e) {
-            afficherErreur(e);
+            afficherErreur(e.getMessage(), e);
         }
     }
 
     private void supprimerUtilisateur() {
-        Utilisateur utilisateur = obtenirUtilisateurSelectionne();
-        if (utilisateur == null) {
-            return;
-        }
-        Utilisateur utilisateurConnecte = SessionUtilisateur.getUtilisateurConnecte();
-        if (utilisateurConnecte != null && utilisateur.getId() == utilisateurConnecte.getId()) {
+        Utilisateur u = obtenirUtilisateurSelectionne();
+        if (u == null) return;
 
-            JOptionPane.showMessageDialog(
-                    this,
+        Utilisateur connecte = SessionUtilisateur.getUtilisateurConnecte();
+        if (connecte != null && u.getId() == connecte.getId()) {
+            JOptionPane.showMessageDialog(this,
                     "Vous ne pouvez pas supprimer votre propre compte.",
-                    "Action interdite",
-                    JOptionPane.WARNING_MESSAGE);
-
+                    "Action interdite", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
-        int confirmation = JOptionPane.showConfirmDialog(
-                this,
-                "Voulez-vous vraiment supprimer "
-                        + utilisateur.getPrenom() + " "
-                        + utilisateur.getNom() + " ?",
-                "Confirmation de suppression",
-                JOptionPane.YES_NO_OPTION,
-                JOptionPane.WARNING_MESSAGE);
-
-        if (confirmation != JOptionPane.YES_OPTION) {
+        String message = "Voulez-vous vraiment supprimer " + u.getPrenom() + " " + u.getNom() + " ?";
+        if (JOptionPane.showConfirmDialog(this, message, "Confirmation de suppression",
+                JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE) != JOptionPane.YES_OPTION)
             return;
-        }
 
         try {
-            utilisateurService.supprimer(utilisateur.getId());
+            service.supprimer(u.getId());
             chargerUtilisateurs();
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Utilisateur supprimé avec succès.",
-                    "Succès",
-                    JOptionPane.INFORMATION_MESSAGE);
-
+            succes("Utilisateur supprimé avec succès.");
         } catch (Exception e) {
-            afficherErreur(e);
+            afficherErreur(e.getMessage(), e);
         }
     }
 
-    private void afficherErreur(Exception e) {
-        JOptionPane.showMessageDialog(
-                this,
-                e.getMessage(),
-                "Erreur",
-                JOptionPane.ERROR_MESSAGE);
+
+    private static JLabel label(String texte, int taille, int style, Color couleur) {
+        JLabel label = new JLabel(texte);
+        label.setFont(new Font("Segoe UI", style, taille));
+        label.setForeground(couleur);
+        return label;
+    }
+
+    private static BoutonModerne bouton(String texte, Color fond, Color couleur,
+                                        FontAwesomeSolid icone, int taille) {
+        BoutonModerne bouton = new BoutonModerne(texte, fond, couleur);
+        bouton.setIcon(FontIcon.of(icone, taille, couleur));
+        return bouton;
+    }
+
+    private void succes(String message) {
+        JOptionPane.showMessageDialog(this, message, "Succès", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private void afficherErreur(String message, Exception e) {
+        JOptionPane.showMessageDialog(this, message, "Erreur", JOptionPane.ERROR_MESSAGE);
         e.printStackTrace();
     }
 
     private static class CartePanel extends JPanel {
-
         CartePanel() {
             setOpaque(false);
         }
@@ -485,23 +423,26 @@ public class UtilisateursPanel extends JPanel {
     }
 
     private static class BoutonModerne extends JButton {
-
         private final Color base;
-        private final Color texte;
-        private boolean survol = false;
+        private final Color couleurTexte;
+        private boolean survol;
 
-        BoutonModerne(String label, Color base, Color texte) {
-            super(label);
+        BoutonModerne(String texte, Color base, Color couleurTexte) {
+            super(texte);
             this.base = base;
-            this.texte = texte;
+            this.couleurTexte = couleurTexte;
 
             setFont(new Font("Segoe UI", Font.BOLD, 12));
+            setForeground(couleurTexte);
             setFocusPainted(false);
             setBorderPainted(false);
             setContentAreaFilled(false);
             setOpaque(false);
-            setCursor(new Cursor(Cursor.HAND_CURSOR));
+            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             setBorder(new EmptyBorder(11, 18, 11, 18));
+            setIconTextGap(8);
+            setHorizontalAlignment(SwingConstants.CENTER);
+            setHorizontalTextPosition(SwingConstants.RIGHT);
 
             addMouseListener(new MouseAdapter() {
                 @Override
@@ -522,28 +463,23 @@ public class UtilisateursPanel extends JPanel {
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
             Color fond = base;
-            Color fg = texte;
+            Color texte = couleurTexte;
 
             if (!isEnabled()) {
                 fond = melanger(base, Color.WHITE, 0.65f);
-                fg = melanger(texte, Color.WHITE, 0.35f);
+                texte = melanger(couleurTexte, Color.WHITE, 0.35f);
             } else if (survol) {
                 fond = melanger(base, Color.BLACK, 0.12f);
             }
 
             g2.setColor(fond);
             g2.fillRoundRect(0, 0, getWidth(), getHeight(), 12, 12);
-
-            g2.setFont(getFont());
-            g2.setColor(fg);
-            FontMetrics fm = g2.getFontMetrics();
-            int x = (getWidth() - fm.stringWidth(getText())) / 2;
-            int y = (getHeight() - fm.getHeight()) / 2 + fm.getAscent();
-            g2.drawString(getText(), x, y);
             g2.dispose();
+
+            setForeground(texte);
+            super.paintComponent(g);
         }
 
         @Override
@@ -553,14 +489,13 @@ public class UtilisateursPanel extends JPanel {
 
         private static Color melanger(Color a, Color b, float ratio) {
             int r = (int) (a.getRed() * (1 - ratio) + b.getRed() * ratio);
-            int gr = (int) (a.getGreen() * (1 - ratio) + b.getGreen() * ratio);
-            int bl = (int) (a.getBlue() * (1 - ratio) + b.getBlue() * ratio);
-            return new Color(r, gr, bl);
+            int v = (int) (a.getGreen() * (1 - ratio) + b.getGreen() * ratio);
+            int b2 = (int) (a.getBlue() * (1 - ratio) + b.getBlue() * ratio);
+            return new Color(r, v, b2);
         }
     }
 
     private static class ChampRecherche extends JTextField {
-
         private final String placeholder;
 
         ChampRecherche(String placeholder) {
@@ -569,7 +504,8 @@ public class UtilisateursPanel extends JPanel {
             setForeground(TEXTE);
             setBorder(BorderFactory.createCompoundBorder(
                     BorderFactory.createLineBorder(new Color(215, 224, 220)),
-                    new EmptyBorder(6, 12, 6, 12)));
+                    new EmptyBorder(6, 12, 6, 12)
+            ));
         }
 
         @Override
@@ -578,12 +514,13 @@ public class UtilisateursPanel extends JPanel {
 
             if (getText().isEmpty()) {
                 Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
                 g2.setColor(new Color(150, 162, 158));
                 g2.setFont(getFont());
+
                 Insets in = getInsets();
                 FontMetrics fm = g2.getFontMetrics();
                 int y = (getHeight() - fm.getHeight()) / 2 + fm.getAscent();
+
                 g2.drawString(placeholder, in.left, y);
                 g2.dispose();
             }
@@ -591,23 +528,19 @@ public class UtilisateursPanel extends JPanel {
     }
 
     private static class TexteRenderer extends DefaultTableCellRenderer {
-
         @Override
         public Component getTableCellRendererComponent(JTable table, Object value,
-                boolean isSelected, boolean hasFocus, int row, int column) {
-
-            super.getTableCellRendererComponent(table, value, isSelected, false, row, column);
+                boolean selected, boolean focus, int row, int column) {
+            super.getTableCellRendererComponent(table, value, selected, false, row, column);
             setBorder(new EmptyBorder(0, 14, 0, 14));
             return this;
         }
     }
 
     private static class EnteteRenderer extends DefaultTableCellRenderer {
-
         @Override
         public Component getTableCellRendererComponent(JTable table, Object value,
-                boolean isSelected, boolean hasFocus, int row, int column) {
-
+                boolean selected, boolean focus, int row, int column) {
             super.getTableCellRendererComponent(table, value, false, false, row, column);
             setFont(new Font("Segoe UI", Font.BOLD, 12));
             setForeground(VERT_FONCE);
@@ -615,21 +548,20 @@ public class UtilisateursPanel extends JPanel {
             setHorizontalAlignment(LEFT);
             setBorder(BorderFactory.createCompoundBorder(
                     BorderFactory.createMatteBorder(0, 0, 1, 0, BORDURE),
-                    new EmptyBorder(0, 14, 0, 14)));
+                    new EmptyBorder(0, 14, 0, 14)
+            ));
             return this;
         }
     }
 
     private static class BadgeRenderer extends DefaultTableCellRenderer {
-
         @Override
         public Component getTableCellRendererComponent(JTable table, Object value,
-                boolean isSelected, boolean hasFocus, int row, int column) {
-
+                boolean selected, boolean focus, int row, int column) {
             String texte = value == null ? "" : value.toString();
 
             JPanel cellule = new JPanel(new GridBagLayout());
-            cellule.setBackground(isSelected ? SELECTION : Color.WHITE);
+            cellule.setBackground(selected ? SELECTION : Color.WHITE);
 
             GridBagConstraints gbc = new GridBagConstraints();
             gbc.anchor = GridBagConstraints.WEST;
@@ -642,14 +574,12 @@ public class UtilisateursPanel extends JPanel {
     }
 
     private static class Badge extends JLabel {
-
         private final Color fond;
 
         Badge(String texte) {
             super(texte);
-
             Color[] couleurs = couleursPour(texte);
-            this.fond = couleurs[0];
+            fond = couleurs[0];
 
             setForeground(couleurs[1]);
             setFont(new Font("Segoe UI", Font.BOLD, 11));
@@ -660,17 +590,17 @@ public class UtilisateursPanel extends JPanel {
         private static Color[] couleursPour(String texte) {
             switch (texte) {
                 case "ADMINISTRATEUR":
-                    return new Color[] { new Color(237, 231, 250), new Color(97, 62, 160) };
+                    return new Color[]{new Color(237, 231, 250), new Color(97, 62, 160)};
                 case "DENTISTE":
-                    return new Color[] { new Color(225, 238, 250), new Color(35, 95, 160) };
+                    return new Color[]{new Color(225, 238, 250), new Color(35, 95, 160)};
                 case "SECRETAIRE":
-                    return new Color[] { new Color(252, 241, 220), new Color(160, 105, 20) };
+                    return new Color[]{new Color(252, 241, 220), new Color(160, 105, 20)};
                 case "Actif":
-                    return new Color[] { new Color(220, 243, 232), new Color(18, 120, 80) };
+                    return new Color[]{new Color(220, 243, 232), new Color(18, 120, 80)};
                 case "Inactif":
-                    return new Color[] { new Color(250, 228, 228), new Color(170, 55, 55) };
+                    return new Color[]{new Color(250, 228, 228), new Color(170, 55, 55)};
                 default:
-                    return new Color[] { new Color(236, 240, 238), new Color(90, 100, 96) };
+                    return new Color[]{new Color(236, 240, 238), new Color(90, 100, 96)};
             }
         }
 
@@ -684,41 +614,4 @@ public class UtilisateursPanel extends JPanel {
             super.paintComponent(g);
         }
     }
-
-    private void ajouterUtilisateur() {
-
-        UtilisateurFormDialog dialog = new UtilisateurFormDialog(
-                SwingUtilities.getWindowAncestor(this),
-                "Ajouter un utilisateur",
-                null);
-
-        dialog.setVisible(true);
-
-        if (!dialog.estValide()) {
-            return;
-        }
-
-        try {
-            utilisateurService.ajouter(
-                    dialog.getUtilisateur(),
-                    dialog.getMotDePasse());
-
-            chargerUtilisateurs();
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Utilisateur ajouté avec succès.",
-                    "Succès",
-                    JOptionPane.INFORMATION_MESSAGE);
-
-        } catch (Exception ex) {
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    ex.getMessage(),
-                    "Erreur",
-                    JOptionPane.ERROR_MESSAGE);
-        }
-    }
-
 }

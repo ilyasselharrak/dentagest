@@ -3,127 +3,190 @@ package com.emsi.dentagest.ui.dashboard.components;
 
 import com.emsi.dentagest.model.Utilisateur;
 
+import org.kordamp.ikonli.fontawesome5.FontAwesomeSolid;
+import org.kordamp.ikonli.swing.FontIcon;
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
 public class NavbarPanel extends JPanel {
 
-    private final Color GREEN_DARK = new Color(18, 61, 53);
-    private final Color TEXT = new Color(45, 55, 52);
-    private final Color MUTED = new Color(130, 143, 137);
+        private final Color GREEN_DARK = new Color(18, 61, 53);
+        private final Color TEXT = new Color(45, 55, 52);
+        private final Color MUTED = new Color(130, 143, 137);
+        private final Color GREEN_LIGHT = new Color(220, 239, 231);
 
-    private JLabel pageTitle;
+        private JLabel pageTitle;
+        private JLabel pageIcon;
 
-    public NavbarPanel(Utilisateur utilisateur) {
+        public NavbarPanel(Utilisateur utilisateur) {
 
-        setLayout(new BorderLayout());
+                setLayout(new BorderLayout());
+                setBackground(Color.WHITE);
+                setBorder(new EmptyBorder(18, 30, 18, 30));
 
-        setBackground(Color.WHITE);
+                initialiserInterface(utilisateur);
+        }
 
-        setBorder(
-                new EmptyBorder(18, 30, 18, 30)
-        );
+        private void initialiserInterface(Utilisateur utilisateur) {
 
-        initialiserInterface(utilisateur);
-    }
+                JPanel leftPanel = new JPanel(
+                                new FlowLayout(FlowLayout.LEFT, 12, 0));
 
-    private void initialiserInterface(Utilisateur utilisateur) {
+                leftPanel.setBackground(Color.WHITE);
 
+                pageIcon = new JLabel(
+                                creerIcone(FontAwesomeSolid.HOME, GREEN_DARK, 21));
 
-        pageTitle = new JLabel("Tableau de bord");
+                pageTitle = new JLabel("Tableau de bord");
+                pageTitle.setFont(
+                                new Font("SansSerif", Font.BOLD, 22));
+                pageTitle.setForeground(GREEN_DARK);
 
-        pageTitle.setFont(
-                new Font("SansSerif", Font.BOLD, 22)
-        );
+                leftPanel.add(pageIcon);
+                leftPanel.add(pageTitle);
 
-        pageTitle.setForeground(GREEN_DARK);
+                JPanel rightPanel = new JPanel(
+                                new FlowLayout(FlowLayout.RIGHT, 13, 0));
 
+                rightPanel.setBackground(Color.WHITE);
 
-        JPanel rightPanel = new JPanel(
-                new FlowLayout(
-                        FlowLayout.RIGHT,
-                        15,
-                        0
-                )
-        );
+                JPanel profile = new JPanel();
+                profile.setBackground(Color.WHITE);
+                profile.setLayout(
+                                new BoxLayout(profile, BoxLayout.Y_AXIS));
 
-        rightPanel.setBackground(Color.WHITE);
+                String nomComplet = utilisateur.getPrenom() + " " +
+                                utilisateur.getNom();
 
+                JLabel name = new JLabel(nomComplet);
+                name.setFont(
+                                new Font("SansSerif", Font.BOLD, 13));
+                name.setForeground(TEXT);
 
-        JPanel profile = new JPanel();
+                JLabel role = new JLabel(
+                                formaterRole(utilisateur.getRole().toString()));
 
-        profile.setBackground(Color.WHITE);
+                role.setFont(
+                                new Font("SansSerif", Font.PLAIN, 11));
 
-        profile.setLayout(
-                new BoxLayout(profile, BoxLayout.Y_AXIS)
-        );
+                role.setForeground(MUTED);
 
-        String nomComplet =
-                utilisateur.getPrenom() + " "
-                + utilisateur.getNom();
+                profile.add(name);
+                profile.add(Box.createVerticalStrut(4));
+                profile.add(role);
 
-        JLabel name = new JLabel(nomComplet);
+                String prenom = utilisateur.getPrenom();
+                String nom = utilisateur.getNom();
 
-        name.setFont(
-                new Font("SansSerif", Font.BOLD, 13)
-        );
+                String initialePrenom = prenom == null || prenom.isBlank()
+                                ? ""
+                                : prenom.substring(0, 1).toUpperCase();
 
-        name.setForeground(TEXT);
+                String initialeNom = nom == null || nom.isBlank()
+                                ? ""
+                                : nom.substring(0, 1).toUpperCase();
 
-        JLabel role = new JLabel(
-                utilisateur.getRole().toString()
-        );
+                JLabel avatar = new JLabel(
+                                initialePrenom + initialeNom);
 
-        role.setFont(
-                new Font("SansSerif", Font.PLAIN, 11)
-        );
+                avatar.setOpaque(true);
+                avatar.setBackground(GREEN_LIGHT);
+                avatar.setForeground(GREEN_DARK);
 
-        role.setForeground(MUTED);
+                avatar.setFont(
+                                new Font("SansSerif", Font.BOLD, 14));
 
-        profile.add(name);
-        profile.add(Box.createVerticalStrut(4));
-        profile.add(role);
+                avatar.setHorizontalAlignment(
+                                SwingConstants.CENTER);
 
+                avatar.setPreferredSize(new Dimension(42, 42));
+                avatar.setMinimumSize(new Dimension(42, 42));
+                avatar.setMaximumSize(new Dimension(42, 42));
 
-        String prenom = utilisateur.getPrenom();
+                rightPanel.add(profile);
+                rightPanel.add(avatar);
 
-        String initiale = prenom == null || prenom.isBlank()
-                ? "U"
-                : prenom.substring(0, 1).toUpperCase();
+                add(leftPanel, BorderLayout.WEST);
+                add(rightPanel, BorderLayout.EAST);
+        }
 
-        JLabel avatar = new JLabel(initiale);
+        public void changerTitre(String titre) {
 
-        avatar.setOpaque(true);
+                pageTitle.setText(titre);
 
-        avatar.setBackground(
-                new Color(220, 239, 231)
-        );
+                FontAwesomeSolid icone;
 
-        avatar.setForeground(GREEN_DARK);
+                switch (titre) {
 
-        avatar.setFont(
-                new Font("SansSerif", Font.BOLD, 17)
-        );
+                        case "Accueil":
+                        case "Tableau de bord":
+                                icone = FontAwesomeSolid.HOME;
+                                break;
 
-        avatar.setHorizontalAlignment(
-                SwingConstants.CENTER
-        );
+                        case "Utilisateurs":
+                                icone = FontAwesomeSolid.USERS;
+                                break;
 
-        avatar.setPreferredSize(
-                new Dimension(40, 40)
-        );
+                        case "Dentistes":
+                                icone = FontAwesomeSolid.USER_MD;
+                                break;
 
-        rightPanel.add(profile);
-        rightPanel.add(avatar);
+                        case "Patients":
+                                icone = FontAwesomeSolid.USER_INJURED;
+                                break;
 
-        add(pageTitle, BorderLayout.WEST);
-        add(rightPanel, BorderLayout.EAST);
-    }
+                        case "Rendez-vous":
+                                icone = FontAwesomeSolid.CALENDAR_ALT;
+                                break;
 
+                        case "Consultations":
+                                icone = FontAwesomeSolid.NOTES_MEDICAL;
+                                break;
 
-    public void changerTitre(String titre) {
+                        case "Facturation":
+                                icone = FontAwesomeSolid.FILE_INVOICE_DOLLAR;
+                                break;
 
-        pageTitle.setText(titre);
-    }
+                        case "Dossiers médicaux":
+                                icone = FontAwesomeSolid.FOLDER_OPEN;
+                                break;
+
+                        default:
+                                icone = FontAwesomeSolid.HOME;
+                                break;
+                }
+
+                pageIcon.setIcon(
+                                creerIcone(icone, GREEN_DARK, 21));
+        }
+
+        private Icon creerIcone(
+                        FontAwesomeSolid icone,
+                        Color couleur,
+                        int taille) {
+
+                FontIcon icon = FontIcon.of(icone, taille);
+                icon.setIconColor(couleur);
+
+                return icon;
+        }
+
+        private String formaterRole(String role) {
+
+                switch (role) {
+                        case "ADMINISTRATEUR":
+                                return "Administrateur";
+
+                        case "DENTISTE":
+                                return "Dentiste";
+
+                        case "SECRETAIRE":
+                                return "Secrétaire";
+
+                        default:
+                                return role;
+                }
+        }
 }

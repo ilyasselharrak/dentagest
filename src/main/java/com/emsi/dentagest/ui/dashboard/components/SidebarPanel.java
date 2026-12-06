@@ -2,6 +2,8 @@
 package com.emsi.dentagest.ui.dashboard.components;
 
 import com.emsi.dentagest.model.Role;
+import org.kordamp.ikonli.fontawesome5.FontAwesomeSolid;
+import org.kordamp.ikonli.swing.FontIcon;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -37,49 +39,44 @@ public class SidebarPanel extends JPanel {
 
         setPreferredSize(new Dimension(245, 0));
         setBackground(GREEN_DARK);
-
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-
-        setBorder(
-                new EmptyBorder(28, 18, 22, 18)
-        );
+        setBorder(new EmptyBorder(28, 18, 22, 18));
 
         creerLogo();
 
         ajouterEspace(42);
-
         creerTitreMenu();
-
         ajouterEspace(14);
 
-        ajouterMenu("⌂", "Accueil");
+        ajouterMenu(FontAwesomeSolid.HOME, "Accueil");
 
         switch (role) {
 
             case ADMINISTRATEUR:
 
-                ajouterMenu("♙", "Utilisateurs");
-                ajouterMenu("♧", "Patients");
-                ajouterMenu("▦", "Rendez-vous");
-                ajouterMenu("✚", "Consultations");
-                ajouterMenu("€", "Facturation");
+                ajouterMenu(FontAwesomeSolid.USERS, "Utilisateurs");
+                ajouterMenu(FontAwesomeSolid.USER_MD, "Dentistes");
+                ajouterMenu(FontAwesomeSolid.USER_INJURED, "Patients");
+                ajouterMenu(FontAwesomeSolid.CALENDAR_ALT, "Rendez-vous");
+                ajouterMenu(FontAwesomeSolid.NOTES_MEDICAL, "Consultations");
+                ajouterMenu(FontAwesomeSolid.FILE_INVOICE_DOLLAR, "Facturation");
 
                 break;
 
             case DENTISTE:
 
-                ajouterMenu("♧", "Patients");
-                ajouterMenu("▦", "Rendez-vous");
-                ajouterMenu("✚", "Consultations");
-                ajouterMenu("▤", "Dossiers médicaux");
+                ajouterMenu(FontAwesomeSolid.USER_INJURED, "Patients");
+                ajouterMenu(FontAwesomeSolid.CALENDAR_ALT, "Rendez-vous");
+                ajouterMenu(FontAwesomeSolid.NOTES_MEDICAL, "Consultations");
+                ajouterMenu(FontAwesomeSolid.FOLDER_OPEN, "Dossiers médicaux");
 
                 break;
 
             case SECRETAIRE:
 
-                ajouterMenu("♧", "Patients");
-                ajouterMenu("▦", "Rendez-vous");
-                ajouterMenu("€", "Facturation");
+                ajouterMenu(FontAwesomeSolid.USER_INJURED, "Patients");
+                ajouterMenu(FontAwesomeSolid.CALENDAR_ALT, "Rendez-vous");
+                ajouterMenu(FontAwesomeSolid.FILE_INVOICE_DOLLAR, "Facturation");
 
                 break;
         }
@@ -87,21 +84,18 @@ public class SidebarPanel extends JPanel {
         add(Box.createVerticalGlue());
 
         JSeparator separator = new JSeparator();
-
-        separator.setForeground(
-                new Color(65, 100, 89)
-        );
-
+        separator.setForeground(new Color(65, 100, 89));
         separator.setMaximumSize(
                 new Dimension(Integer.MAX_VALUE, 1)
         );
 
         add(separator);
-
         ajouterEspace(18);
 
-        JButton deconnexionButton =
-                creerBouton("↪", "Déconnexion");
+        JButton deconnexionButton = creerBouton(
+                FontAwesomeSolid.SIGN_OUT_ALT,
+                "Déconnexion"
+        );
 
         deconnexionButton.addActionListener(e ->
                 actionDeconnexion.run()
@@ -112,14 +106,18 @@ public class SidebarPanel extends JPanel {
 
     private void creerLogo() {
 
-        JLabel logo = new JLabel("✚  DentaGest");
+        JLabel logo = new JLabel(
+                "DentaGest",
+                creerIcone(FontAwesomeSolid.TOOTH, Color.WHITE, 25),
+                SwingConstants.LEFT
+        );
 
         logo.setFont(
                 new Font("SansSerif", Font.BOLD, 25)
         );
 
         logo.setForeground(Color.WHITE);
-
+        logo.setIconTextGap(10);
         logo.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JLabel subtitle = new JLabel(
@@ -146,7 +144,6 @@ public class SidebarPanel extends JPanel {
         JLabel menuLabel = new JLabel("NAVIGATION");
 
         menuLabel.setForeground(MUTED);
-
         menuLabel.setFont(
                 new Font("SansSerif", Font.BOLD, 10)
         );
@@ -156,10 +153,13 @@ public class SidebarPanel extends JPanel {
         add(menuLabel);
     }
 
-    private JButton creerBouton(String icon, String texte) {
+    private JButton creerBouton(
+            FontAwesomeSolid icone,
+            String texte) {
 
         JButton button = new JButton(
-                icon + "    " + texte
+                texte,
+                creerIcone(icone, TEXT, 17)
         );
 
         button.setFont(
@@ -172,6 +172,8 @@ public class SidebarPanel extends JPanel {
         button.setHorizontalAlignment(
                 SwingConstants.LEFT
         );
+
+        button.setIconTextGap(16);
 
         button.setMaximumSize(
                 new Dimension(Integer.MAX_VALUE, 46)
@@ -201,8 +203,10 @@ public class SidebarPanel extends JPanel {
             @Override
             public void mouseEntered(MouseEvent e) {
 
-                button.setBackground(GREEN);
-                button.setOpaque(true);
+                if (button != menuActif) {
+                    button.setBackground(GREEN);
+                    button.setOpaque(true);
+                }
             }
 
             @Override
@@ -217,14 +221,19 @@ public class SidebarPanel extends JPanel {
         return button;
     }
 
-    private void ajouterMenu(String icon, String texte) {
+    private void ajouterMenu(
+            FontAwesomeSolid icone,
+            String texte) {
 
-        JButton button = creerBouton(icon, texte);
+        JButton button = creerBouton(icone, texte);
 
         button.addActionListener(e -> {
 
             if (menuActif != null) {
                 menuActif.setOpaque(false);
+                menuActif.setIcon(
+                        recolorerIcone(menuActif, TEXT)
+                );
                 menuActif.repaint();
             }
 
@@ -232,6 +241,7 @@ public class SidebarPanel extends JPanel {
 
             button.setBackground(GREEN);
             button.setOpaque(true);
+            button.setIcon(recolorerIcone(button, Color.WHITE));
 
             navigation.accept(texte);
         });
@@ -245,11 +255,39 @@ public class SidebarPanel extends JPanel {
 
             button.setBackground(GREEN);
             button.setOpaque(true);
+            button.setIcon(recolorerIcone(button, Color.WHITE));
         }
     }
 
-    private void ajouterEspace(int hauteur) {
+    private Icon creerIcone(
+            FontAwesomeSolid icone,
+            Color couleur,
+            int taille) {
 
+        FontIcon icon = FontIcon.of(icone, taille);
+        icon.setIconColor(couleur);
+
+        return icon;
+    }
+
+    private Icon recolorerIcone(
+            JButton bouton,
+            Color couleur) {
+
+        if (bouton.getIcon() instanceof FontIcon) {
+            FontIcon ancienne = (FontIcon) bouton.getIcon();
+            FontIcon nouvelle = FontIcon.of(
+                    ancienne.getIkon(),
+                    17
+            );
+            nouvelle.setIconColor(couleur);
+            return nouvelle;
+        }
+
+        return bouton.getIcon();
+    }
+
+    private void ajouterEspace(int hauteur) {
         add(Box.createVerticalStrut(hauteur));
     }
 }

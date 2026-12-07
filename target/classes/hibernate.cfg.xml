@@ -5,23 +5,18 @@
 
 <hibernate-configuration>
   <session-factory>
-    <!-- Connexion MySQL -->
     <property name="hibernate.connection.driver_class">com.mysql.cj.jdbc.Driver</property>
     <property name="hibernate.connection.url">jdbc:mysql://localhost:3306/dentagest?createDatabaseIfNotExist=true&amp;useSSL=false&amp;serverTimezone=UTC</property>
     <property name="hibernate.connection.username">root</property>
     <property name="hibernate.connection.password"></property>
 
-    <!-- Pool et tables -->
     <property name="hibernate.connection.pool_size">5</property>
     <property name="hibernate.hbm2ddl.auto">update</property>
 
-    <!-- Affichage des requêtes en développement -->
     <property name="hibernate.show_sql">true</property>
     <property name="hibernate.format_sql">true</property>
 
-    <!-- Entités du package model -->
-    <!-- <mapping class="com.emsi.dentagest.model.Patient"/> -->
-    <!-- Déclaration des entités Hibernate -->
+  
     <mapping class="com.emsi.dentagest.model.Utilisateur"/>
     <mapping class="com.emsi.dentagest.model.Dentiste"/>
     <mapping class="com.emsi.dentagest.model.Patient"/>

@@ -19,21 +19,18 @@
   </properties>
 
   <dependencies>
-    <!-- Hibernate Core (inclut Jakarta Persistence API) -->
     <dependency>
       <groupId>org.hibernate.orm</groupId>
       <artifactId>hibernate-core</artifactId>
       <version>${hibernate.version}</version>
     </dependency>
 
-    <!-- Driver JDBC MySQL (à adapter selon votre SGBD : PostgreSQL, SQL Server, etc.) -->
     <dependency>
       <groupId>com.mysql</groupId>
       <artifactId>mysql-connector-j</artifactId>
       <version>8.4.0</version>
     </dependency>
 
-    <!-- Tests unitaires -->
     <dependency>
       <groupId>junit</groupId>
       <artifactId>junit</artifactId>

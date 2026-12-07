@@ -70,7 +70,6 @@ public class AccueilPanel extends JPanel {
         accueil.add(description);
         accueil.add(Box.createVerticalStrut(30));
 
-        // Cartes statistiques
 
         JPanel cards = new JPanel(
                 new GridLayout(1, 3, 18, 0)
@@ -111,7 +110,6 @@ public class AccueilPanel extends JPanel {
         accueil.add(cards);
         accueil.add(Box.createVerticalStrut(28));
 
-        // Espace de travail
 
         JPanel infoPanel = new JPanel(new BorderLayout());
 

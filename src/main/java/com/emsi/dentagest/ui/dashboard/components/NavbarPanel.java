@@ -20,30 +20,42 @@ public class NavbarPanel extends JPanel {
         private JLabel pageTitle;
         private JLabel pageIcon;
 
-        public NavbarPanel(Utilisateur utilisateur) {
+        public NavbarPanel(Utilisateur utilisateur, Runnable actionSidebar) {
 
                 setLayout(new BorderLayout());
                 setBackground(Color.WHITE);
-                setBorder(new EmptyBorder(18, 30, 18, 30));
-
-                initialiserInterface(utilisateur);
+                setBorder(new EmptyBorder(18, 12, 18, 30));
+                initialiserInterface(utilisateur, actionSidebar);
         }
 
-        private void initialiserInterface(Utilisateur utilisateur) {
+        private void initialiserInterface(
+                        Utilisateur utilisateur,
+                        Runnable actionSidebar) {
 
                 JPanel leftPanel = new JPanel(
-                                new FlowLayout(FlowLayout.LEFT, 12, 0));
+                                new FlowLayout(FlowLayout.LEFT, 7, 0));
 
                 leftPanel.setBackground(Color.WHITE);
+
+                JButton menuButton = new JButton(
+                                creerIcone(FontAwesomeSolid.BARS, GREEN_DARK, 20));
+
+                menuButton.setBorderPainted(false);
+                menuButton.setContentAreaFilled(false);
+                menuButton.setFocusPainted(false);
+                menuButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
+                menuButton.setToolTipText("Afficher / masquer le menu");
+
+                menuButton.addActionListener(e -> actionSidebar.run());
 
                 pageIcon = new JLabel(
                                 creerIcone(FontAwesomeSolid.HOME, GREEN_DARK, 21));
 
                 pageTitle = new JLabel("Tableau de bord");
-                pageTitle.setFont(
-                                new Font("SansSerif", Font.BOLD, 22));
+                pageTitle.setFont(new Font("SansSerif", Font.BOLD, 22));
                 pageTitle.setForeground(GREEN_DARK);
 
+                leftPanel.add(menuButton);
                 leftPanel.add(pageIcon);
                 leftPanel.add(pageTitle);
 
@@ -54,53 +66,45 @@ public class NavbarPanel extends JPanel {
 
                 JPanel profile = new JPanel();
                 profile.setBackground(Color.WHITE);
-                profile.setLayout(
-                                new BoxLayout(profile, BoxLayout.Y_AXIS));
+                profile.setLayout(new BoxLayout(profile, BoxLayout.Y_AXIS));
 
-                String nomComplet = utilisateur.getPrenom() + " " +
-                                utilisateur.getNom();
+                String prenom = utilisateur.getPrenom() == null
+                                ? ""
+                                : utilisateur.getPrenom();
 
-                JLabel name = new JLabel(nomComplet);
-                name.setFont(
-                                new Font("SansSerif", Font.BOLD, 13));
+                String nom = utilisateur.getNom() == null
+                                ? ""
+                                : utilisateur.getNom();
+
+                JLabel name = new JLabel(prenom + " " + nom);
+                name.setFont(new Font("SansSerif", Font.BOLD, 13));
                 name.setForeground(TEXT);
 
                 JLabel role = new JLabel(
                                 formaterRole(utilisateur.getRole().toString()));
 
-                role.setFont(
-                                new Font("SansSerif", Font.PLAIN, 11));
-
+                role.setFont(new Font("SansSerif", Font.PLAIN, 11));
                 role.setForeground(MUTED);
 
                 profile.add(name);
                 profile.add(Box.createVerticalStrut(4));
                 profile.add(role);
 
-                String prenom = utilisateur.getPrenom();
-                String nom = utilisateur.getNom();
-
-                String initialePrenom = prenom == null || prenom.isBlank()
+                String initialePrenom = prenom.isBlank()
                                 ? ""
                                 : prenom.substring(0, 1).toUpperCase();
 
-                String initialeNom = nom == null || nom.isBlank()
+                String initialeNom = nom.isBlank()
                                 ? ""
                                 : nom.substring(0, 1).toUpperCase();
 
-                JLabel avatar = new JLabel(
-                                initialePrenom + initialeNom);
+                JLabel avatar = new JLabel(initialePrenom + initialeNom);
 
                 avatar.setOpaque(true);
                 avatar.setBackground(GREEN_LIGHT);
                 avatar.setForeground(GREEN_DARK);
-
-                avatar.setFont(
-                                new Font("SansSerif", Font.BOLD, 14));
-
-                avatar.setHorizontalAlignment(
-                                SwingConstants.CENTER);
-
+                avatar.setFont(new Font("SansSerif", Font.BOLD, 14));
+                avatar.setHorizontalAlignment(SwingConstants.CENTER);
                 avatar.setPreferredSize(new Dimension(42, 42));
                 avatar.setMinimumSize(new Dimension(42, 42));
                 avatar.setMaximumSize(new Dimension(42, 42));
@@ -158,8 +162,7 @@ public class NavbarPanel extends JPanel {
                                 break;
                 }
 
-                pageIcon.setIcon(
-                                creerIcone(icone, GREEN_DARK, 21));
+                pageIcon.setIcon(creerIcone(icone, GREEN_DARK, 21));
         }
 
         private Icon creerIcone(
@@ -176,6 +179,7 @@ public class NavbarPanel extends JPanel {
         private String formaterRole(String role) {
 
                 switch (role) {
+
                         case "ADMINISTRATEUR":
                                 return "Administrateur";
 

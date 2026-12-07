@@ -25,6 +25,9 @@ public class DashboardFrame extends JFrame {
     private JPanel contentPanel;
     private NavbarPanel navbarPanel;
 
+    private SidebarPanel sidebar;
+    private boolean sidebarVisible = true;
+
     public DashboardFrame() {
 
         utilisateur = SessionUtilisateur.getUtilisateurConnecte();
@@ -59,7 +62,7 @@ public class DashboardFrame extends JFrame {
 
         setLayout(new BorderLayout());
 
-        SidebarPanel sidebar = new SidebarPanel(
+        sidebar = new SidebarPanel(
                 utilisateur.getRole(),
                 this::afficherSection,
                 this::deconnecter);
@@ -70,8 +73,9 @@ public class DashboardFrame extends JFrame {
 
         mainPanel.setBackground(BACKGROUND);
 
-        navbarPanel = new NavbarPanel(utilisateur);
-
+        navbarPanel = new NavbarPanel(
+                utilisateur,
+                this::basculerSidebar);
         mainPanel.add(navbarPanel, BorderLayout.NORTH);
 
         contentPanel = new JPanel(new BorderLayout());
@@ -214,5 +218,15 @@ public class DashboardFrame extends JFrame {
                 login.setVisible(true);
             });
         }
+    }
+
+    private void basculerSidebar() {
+
+        sidebarVisible = !sidebarVisible;
+
+        sidebar.setVisible(sidebarVisible);
+
+        revalidate();
+        repaint();
     }
 }

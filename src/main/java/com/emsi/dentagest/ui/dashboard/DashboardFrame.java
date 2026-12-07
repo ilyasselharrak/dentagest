@@ -10,6 +10,7 @@ import com.emsi.dentagest.ui.dashboard.components.SidebarPanel;
 import com.emsi.dentagest.ui.dashboard.pages.AccueilPanel;
 import com.emsi.dentagest.ui.utilisateur.UtilisateursPanel;
 import com.emsi.dentagest.util.SessionUtilisateur;
+import com.emsi.dentagest.ui.dentiste.DentistesPanel;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -32,9 +33,7 @@ public class DashboardFrame extends JFrame {
 
             dispose();
 
-            SwingUtilities.invokeLater(() ->
-                    new LoginFrame().setVisible(true)
-            );
+            SwingUtilities.invokeLater(() -> new LoginFrame().setVisible(true));
 
             return;
         }
@@ -42,7 +41,6 @@ public class DashboardFrame extends JFrame {
         initialiserFenetre();
         construireInterface();
     }
-
 
     private void initialiserFenetre() {
 
@@ -57,20 +55,16 @@ public class DashboardFrame extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
     }
 
-
     private void construireInterface() {
 
         setLayout(new BorderLayout());
 
-
         SidebarPanel sidebar = new SidebarPanel(
                 utilisateur.getRole(),
                 this::afficherSection,
-                this::deconnecter
-        );
+                this::deconnecter);
 
         add(sidebar, BorderLayout.WEST);
-
 
         JPanel mainPanel = new JPanel(new BorderLayout());
 
@@ -85,8 +79,7 @@ public class DashboardFrame extends JFrame {
         contentPanel.setBackground(BACKGROUND);
 
         contentPanel.setBorder(
-                new EmptyBorder(28, 30, 28, 30)
-        );
+                new EmptyBorder(28, 30, 28, 30));
 
         mainPanel.add(contentPanel, BorderLayout.CENTER);
 
@@ -103,7 +96,7 @@ public class DashboardFrame extends JFrame {
 
             case "Accueil":
 
-                contentPanel.add(new AccueilPanel(utilisateur),BorderLayout.CENTER);
+                contentPanel.add(new AccueilPanel(utilisateur), BorderLayout.CENTER);
 
                 break;
 
@@ -114,13 +107,19 @@ public class DashboardFrame extends JFrame {
                     return;
                 }
 
-                contentPanel.add(new UtilisateursPanel(),BorderLayout.CENTER);
+                contentPanel.add(new UtilisateursPanel(), BorderLayout.CENTER);
 
                 break;
-
+            case "Dentistes":
+                if (utilisateur.getRole() != Role.ADMINISTRATEUR) {
+                    afficherAccesRefuse();
+                    return;
+                }
+                contentPanel.add(new DentistesPanel(), BorderLayout.CENTER);
+                break;
             case "Patients":
 
-                afficherPageEnConstruction( "Gestion des patients");
+                afficherPageEnConstruction("Gestion des patients");
 
                 break;
 
@@ -167,12 +166,10 @@ public class DashboardFrame extends JFrame {
         panel.setBackground(Color.WHITE);
 
         JLabel label = new JLabel(
-                titre + " - Module en construction"
-        );
+                titre + " - Module en construction");
 
         label.setFont(
-                new Font("Segoe UI", Font.BOLD, 20)
-        );
+                new Font("Segoe UI", Font.BOLD, 20));
 
         label.setForeground(new Color(13, 75, 62));
 
@@ -180,7 +177,6 @@ public class DashboardFrame extends JFrame {
 
         contentPanel.add(panel, BorderLayout.CENTER);
     }
-
 
     private void afficherAccesRefuse() {
 
@@ -191,13 +187,11 @@ public class DashboardFrame extends JFrame {
         rafraichirContenu();
     }
 
-
     private void rafraichirContenu() {
 
         contentPanel.revalidate();
         contentPanel.repaint();
     }
-
 
     private void deconnecter() {
 
@@ -205,8 +199,7 @@ public class DashboardFrame extends JFrame {
                 this,
                 "Voulez-vous vraiment vous déconnecter ?",
                 "Déconnexion",
-                JOptionPane.YES_NO_OPTION
-        );
+                JOptionPane.YES_NO_OPTION);
 
         if (choix == JOptionPane.YES_OPTION) {
 

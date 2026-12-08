@@ -11,6 +11,7 @@ import com.emsi.dentagest.ui.dashboard.pages.AccueilPanel;
 import com.emsi.dentagest.ui.utilisateur.UtilisateursPanel;
 import com.emsi.dentagest.util.SessionUtilisateur;
 import com.emsi.dentagest.ui.dentiste.DentistesPanel;
+import com.emsi.dentagest.ui.facturation.FacturationPanel;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -140,9 +141,12 @@ public class DashboardFrame extends JFrame {
                 break;
 
             case "Facturation":
-
-                afficherPageEnConstruction("Gestion de la facturation");
-
+                if (utilisateur.getRole() != Role.ADMINISTRATEUR
+                        && utilisateur.getRole() != Role.SECRETAIRE) {
+                    afficherAccesRefuse();
+                    return;
+                }
+                contentPanel.add(new FacturationPanel(), BorderLayout.CENTER);
                 break;
 
             case "Dossiers médicaux":

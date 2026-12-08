@@ -12,6 +12,9 @@ public class Paiement {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
+    @Column(name = "numero_recu", unique = true, length = 35)
+    private String numeroRecu;
+
     @Column(nullable = false)
     private LocalDateTime date;
 
@@ -22,11 +25,19 @@ public class Paiement {
     @Column(nullable = false, length = 20)
     private ModePaiement mode;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "type_transaction", length = 20)
+    private TypePaiement type;
+
+    @Column(length = 150)
+    private String reference;
+
     @ManyToOne(optional = false)
     @JoinColumn(name = "facture_id", nullable = false)
     private Facture facture;
 
     public Paiement() {
+        this.type = TypePaiement.PAIEMENT;
     }
 
     public Paiement(int id, LocalDateTime date, double montant, ModePaiement mode, Facture facture) {
@@ -35,6 +46,7 @@ public class Paiement {
         this.montant = montant;
         this.mode = mode;
         this.facture = facture;
+        this.type = TypePaiement.PAIEMENT;
     }
 
     public int getId() {
@@ -43,6 +55,14 @@ public class Paiement {
 
     public void setId(int id) {
         this.id = id;
+    }
+
+    public String getNumeroRecu() {
+        return numeroRecu;
+    }
+
+    public void setNumeroRecu(String numeroRecu) {
+        this.numeroRecu = numeroRecu;
     }
 
     public LocalDateTime getDate() {
@@ -67,6 +87,22 @@ public class Paiement {
 
     public void setMode(ModePaiement mode) {
         this.mode = mode;
+    }
+
+    public TypePaiement getType() {
+        return type == null ? TypePaiement.PAIEMENT : type;
+    }
+
+    public void setType(TypePaiement type) {
+        this.type = type == null ? TypePaiement.PAIEMENT : type;
+    }
+
+    public String getReference() {
+        return reference;
+    }
+
+    public void setReference(String reference) {
+        this.reference = reference;
     }
 
     public Facture getFacture() {

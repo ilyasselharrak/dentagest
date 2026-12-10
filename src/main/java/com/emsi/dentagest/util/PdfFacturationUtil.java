@@ -311,7 +311,9 @@ public final class PdfFacturationUtil {
     }
 
     private static String formaterMontant(double montant) {
-        return String.format(Locale.FRANCE, "%,.2f", montant);
+        // Java met une espace fine insécable (U+202F) entre les milliers : elle n'existe pas
+        // dans l'encodage du PDF et s'affichait "?", on la remplace par une espace normale
+        return String.format(Locale.FRANCE, "%,.2f", montant).replace('\u202F', ' ').replace('\u00A0', ' ');
     }
 
     private static void ecrirePdf(byte[] contentStream, File destination) throws IOException {

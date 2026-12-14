@@ -1,6 +1,7 @@
 package com.emsi.dentagest.model;
 
 import jakarta.persistence.*;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
@@ -18,12 +19,21 @@ public class Facture {
     @Column(nullable = false)
     private LocalDateTime date;
 
+    @Column(name = "date_echeance")
+    private LocalDate dateEcheance;
+
     @Column(name = "montant_total", nullable = false)
     private double montantTotal;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     private StatutFacture statut;
+
+    @Column(length = 500)
+    private String notes;
+
+    @Column(name = "date_modification")
+    private LocalDateTime dateModification;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "consultation_id", nullable = false)
@@ -38,6 +48,7 @@ public class Facture {
         this.id = id;
         this.numero = numero;
         this.date = date;
+        this.dateEcheance = date != null ? date.toLocalDate().plusDays(30) : null;
         this.montantTotal = montantTotal;
         this.statut = statut;
         this.consultation = consultation;
@@ -67,6 +78,14 @@ public class Facture {
         this.date = date;
     }
 
+    public LocalDate getDateEcheance() {
+        return dateEcheance;
+    }
+
+    public void setDateEcheance(LocalDate dateEcheance) {
+        this.dateEcheance = dateEcheance;
+    }
+
     public double getMontantTotal() {
         return montantTotal;
     }
@@ -81,6 +100,22 @@ public class Facture {
 
     public void setStatut(StatutFacture statut) {
         this.statut = statut;
+    }
+
+    public String getNotes() {
+        return notes;
+    }
+
+    public void setNotes(String notes) {
+        this.notes = notes;
+    }
+
+    public LocalDateTime getDateModification() {
+        return dateModification;
+    }
+
+    public void setDateModification(LocalDateTime dateModification) {
+        this.dateModification = dateModification;
     }
 
     public Consultation getConsultation() {

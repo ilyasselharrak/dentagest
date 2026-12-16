@@ -12,6 +12,11 @@ import com.emsi.dentagest.ui.utilisateur.UtilisateursPanel;
 import com.emsi.dentagest.util.SessionUtilisateur;
 import com.emsi.dentagest.ui.dentiste.DentistesPanel;
 import com.emsi.dentagest.ui.facturation.FacturationPanel;
+import com.emsi.dentagest.service.PatientService;
+import com.emsi.dentagest.service.RendezVousService;
+import com.emsi.dentagest.ui.patient.PatientPanel;
+import com.emsi.dentagest.ui.rdv.AlerteRendezVous;
+import com.emsi.dentagest.ui.rdv.RendezVousPanel;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -27,6 +32,11 @@ public class DashboardFrame extends JFrame {
     private NavbarPanel navbarPanel;
 
     private SidebarPanel sidebar;
+
+    // Modules Patients + Rendez-vous
+    private final PatientService patientService = new PatientService();
+    private final RendezVousService rendezVousService = new RendezVousService();
+    private AlerteRendezVous alertesRendezVous;
     private boolean sidebarVisible = true;
 
     public DashboardFrame() {
@@ -44,6 +54,14 @@ public class DashboardFrame extends JFrame {
 
         initialiserFenetre();
         construireInterface();
+        demarrerAlertesRendezVous();
+    }
+
+    /** RDV du jour a la connexion + alerte 15 minutes avant chaque RDV (EF-13). */
+    private void demarrerAlertesRendezVous() {
+        SwingUtilities.invokeLater(() ->
+                AlerteRendezVous.afficherRendezVousDuJour(this, rendezVousService, utilisateur));
+        alertesRendezVous = AlerteRendezVous.demarrer(this, rendezVousService, utilisateur);
     }
 
     private void initialiserFenetre() {
@@ -124,13 +142,13 @@ public class DashboardFrame extends JFrame {
                 break;
             case "Patients":
 
-                afficherPageEnConstruction("Gestion des patients");
+                contentPanel.add(new PatientPanel(patientService, rendezVousService, utilisateur), BorderLayout.CENTER);
 
                 break;
 
             case "Rendez-vous":
 
-                afficherPageEnConstruction("Gestion des rendez-vous");
+                contentPanel.add(new RendezVousPanel(rendezVousService, patientService, utilisateur), BorderLayout.CENTER);
 
                 break;
 
@@ -210,6 +228,10 @@ public class DashboardFrame extends JFrame {
                 JOptionPane.YES_NO_OPTION);
 
         if (choix == JOptionPane.YES_OPTION) {
+
+            if (alertesRendezVous != null) {
+                alertesRendezVous.arreter();
+            }
 
             SessionUtilisateur.deconnecter();
 

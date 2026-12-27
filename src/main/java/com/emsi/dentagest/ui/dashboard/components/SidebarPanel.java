@@ -76,6 +76,7 @@ public class SidebarPanel extends JPanel {
 
                 ajouterMenu(FontAwesomeSolid.USER_INJURED, "Patients");
                 ajouterMenu(FontAwesomeSolid.CALENDAR_ALT, "Rendez-vous");
+                ajouterMenu(FontAwesomeSolid.FILE_MEDICAL, "Documents");
                 ajouterMenu(FontAwesomeSolid.FILE_INVOICE_DOLLAR, "Facturation");
 
                 break;

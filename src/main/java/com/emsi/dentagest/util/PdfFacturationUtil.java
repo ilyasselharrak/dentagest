@@ -316,7 +316,7 @@ public final class PdfFacturationUtil {
         return String.format(Locale.FRANCE, "%,.2f", montant).replace('\u202F', ' ').replace('\u00A0', ' ');
     }
 
-    private static void ecrirePdf(byte[] contentStream, File destination) throws IOException {
+    static void ecrirePdf(byte[] contentStream, File destination) throws IOException {
         List<byte[]> objects = new ArrayList<>();
         // 1: Catalog
         objects.add("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n".getBytes(StandardCharsets.US_ASCII));
@@ -369,7 +369,7 @@ public final class PdfFacturationUtil {
         }
     }
 
-    private static class PdfPageBuilder {
+    static class PdfPageBuilder {
         private final ByteArrayOutputStream buf = new ByteArrayOutputStream();
 
         void fillRect(float x, float y, float w, float h, float r, float g, float b) throws IOException {
@@ -402,7 +402,7 @@ public final class PdfFacturationUtil {
             text(Math.max(MARGIN, rightX - approxWidth), y, font, size, r, g, b, txt);
         }
 
-        private float estimerLargeur(String txt, float size, boolean bold) {
+        float estimerLargeur(String txt, float size, boolean bold) {
             if (txt == null) return 0f;
             float factor = bold ? 0.54f : 0.50f;
             float sum = 0f;

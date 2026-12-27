@@ -153,6 +153,10 @@ public class NavbarPanel extends JPanel {
                                 icone = FontAwesomeSolid.FILE_INVOICE_DOLLAR;
                                 break;
 
+                        case "Documents":
+                                icone = FontAwesomeSolid.FILE_MEDICAL;
+                                break;
+
                         case "Dossiers médicaux":
                                 icone = FontAwesomeSolid.FOLDER_OPEN;
                                 break;

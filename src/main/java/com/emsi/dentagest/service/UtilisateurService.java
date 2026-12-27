@@ -44,8 +44,7 @@ public class UtilisateurService {
 
         utilisateur.setLogin(login);
 
-        utilisateur.setMotDePasseHash(
-                PasswordUtil.hacher(motDePasse));
+        utilisateur.setMotDePasseHash(PasswordUtil.hacher(motDePasse));
 
         utilisateur.setActif(true);
 

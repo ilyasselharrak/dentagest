@@ -10,6 +10,9 @@ public class CertificatMedical extends DocumentMedical {
     @Column(name = "duree_repos_jours", nullable = false)
     private int dureeReposJours;
 
+    @Column(length = 150)
+    private String motif;
+
     public CertificatMedical() {
     }
 
@@ -25,5 +28,13 @@ public class CertificatMedical extends DocumentMedical {
 
     public void setDureeReposJours(int dureeReposJours) {
         this.dureeReposJours = dureeReposJours;
+    }
+
+    public String getMotif() {
+        return motif;
+    }
+
+    public void setMotif(String motif) {
+        this.motif = motif;
     }
 }

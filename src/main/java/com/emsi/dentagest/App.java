@@ -1,6 +1,7 @@
 
 package com.emsi.dentagest;
 
+import com.emsi.dentagest.service.ActeService;
 import com.emsi.dentagest.util.DataInitializer;
 import com.emsi.dentagest.util.HibernateUtil;
 import com.emsi.dentagest.ui.auth.LoginFrame;
@@ -22,6 +23,7 @@ public class App {
             }
 
             DataInitializer.initialiserUtilisateursParDefaut();
+            new ActeService().initialiserCatalogue();
 
             SwingUtilities.invokeLater(() -> {
                 LoginFrame login = new LoginFrame();

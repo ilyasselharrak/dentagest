@@ -12,8 +12,12 @@ import com.emsi.dentagest.ui.utilisateur.UtilisateursPanel;
 import com.emsi.dentagest.util.SessionUtilisateur;
 import com.emsi.dentagest.ui.dentiste.DentistesPanel;
 import com.emsi.dentagest.ui.facturation.FacturationPanel;
+import com.emsi.dentagest.service.DroitsConsultations;
 import com.emsi.dentagest.service.PatientService;
 import com.emsi.dentagest.service.RendezVousService;
+import com.emsi.dentagest.ui.consultation.ConsultationPanel;
+import com.emsi.dentagest.ui.document.DocumentsPanel;
+import com.emsi.dentagest.ui.dossier.DossiersMedicauxPanel;
 import com.emsi.dentagest.ui.patient.PatientPanel;
 import com.emsi.dentagest.ui.rdv.AlerteRendezVous;
 import com.emsi.dentagest.ui.rdv.RendezVousPanel;
@@ -154,7 +158,11 @@ public class DashboardFrame extends JFrame {
 
             case "Consultations":
 
-                afficherPageEnConstruction("Gestion des consultations");
+                if (!DroitsConsultations.peutVoirCatalogue(utilisateur)) {
+                    afficherAccesRefuse();
+                    return;
+                }
+                contentPanel.add(new ConsultationPanel(utilisateur), BorderLayout.CENTER);
 
                 break;
 
@@ -169,7 +177,21 @@ public class DashboardFrame extends JFrame {
 
             case "Dossiers médicaux":
 
-                afficherPageEnConstruction("Gestion des dossiers médicaux");
+                if (!DroitsConsultations.peutVoirDossiers(utilisateur)) {
+                    afficherAccesRefuse();
+                    return;
+                }
+                contentPanel.add(new DossiersMedicauxPanel(utilisateur), BorderLayout.CENTER);
+
+                break;
+
+            case "Documents":
+
+                if (!DroitsConsultations.peutImprimerDocuments(utilisateur)) {
+                    afficherAccesRefuse();
+                    return;
+                }
+                contentPanel.add(new DocumentsPanel(utilisateur), BorderLayout.CENTER);
 
                 break;
 

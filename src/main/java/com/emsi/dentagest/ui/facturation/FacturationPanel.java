@@ -61,6 +61,8 @@ public class FacturationPanel extends JPanel {
 
     private final FacturationService service = new FacturationService();
 
+    private BoutonModerne nouvelleFactureBtn;
+
     // Dashboard financier
     private JLabel kpiCaLabel, kpiRecuLabel, kpiImpayeLabel, kpiNbFacturesLabel, kpiDetailsStatutsLabel;
     private GraphiqueMensuelPanel graphiqueMensuel;
@@ -72,9 +74,10 @@ public class FacturationPanel extends JPanel {
     private DefaultTableModel facturesModele;
     private ChampRecherche rechercheFactureField;
     private JComboBox<Object> statutFilterCombo;
+    private JComboBox<String> periodeFacturesCombo;
     private JTextField dateDebutFacField, dateFinFacField;
     private JLabel compteurFacturesLabel;
-    private BoutonModerne encaisserBtn, rembourserBtn, detailsBtn, pdfFactureBtn, modifierBtn, annulerBtn;
+    private BoutonModerne encaisserBtn, rembourserBtn, detailsBtn, pdfFactureBtn, imprimerFactureBtn, modifierBtn, annulerBtn;
     private List<Facture> facturesAffichees = new ArrayList<>();
 
     // Onglet Transactions
@@ -116,7 +119,7 @@ public class FacturationPanel extends JPanel {
         titres.add(Box.createVerticalStrut(4));
         titres.add(sousTitre);
 
-        BoutonModerne nouvelleFactureBtn = bouton(
+        nouvelleFactureBtn = bouton(
                 "Facturer une consultation", VERT, Color.WHITE,
                 FontAwesomeSolid.FILE_INVOICE_DOLLAR, 15);
         nouvelleFactureBtn.addActionListener(e -> creerFactureDepuisConsultation());
@@ -279,9 +282,18 @@ public class FacturationPanel extends JPanel {
         carte.setLayout(new BorderLayout(0, 14));
         carte.setBorder(new EmptyBorder(18, 18, 14, 18));
 
-        // Barre filtres
-        JPanel filtres = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 4));
+        // Barre filtres (ligne 1 : recherche, statut, raccourci période, export ; ligne 2 : dates Du/Au)
+        JPanel filtres = new JPanel();
+        filtres.setLayout(new BoxLayout(filtres, BoxLayout.Y_AXIS));
         filtres.setOpaque(false);
+
+        JPanel filtresLigne1 = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 4));
+        filtresLigne1.setOpaque(false);
+        filtresLigne1.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JPanel filtresLigne2 = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 2));
+        filtresLigne2.setOpaque(false);
+        filtresLigne2.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         rechercheFactureField = new ChampRecherche("Patient, dossier, CIN ou N° facture…");
         rechercheFactureField.setPreferredSize(new Dimension(250, 38));
@@ -301,6 +313,14 @@ public class FacturationPanel extends JPanel {
         statutFilterCombo.setPreferredSize(new Dimension(175, 38));
         statutFilterCombo.addActionListener(e -> chargerFactures());
 
+        periodeFacturesCombo = new JComboBox<>(new String[]{
+                "Toutes les dates", "Aujourd'hui", "7 derniers jours", "Ce mois-ci", "30 derniers jours"
+        });
+        periodeFacturesCombo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        periodeFacturesCombo.setBackground(Color.WHITE);
+        periodeFacturesCombo.setPreferredSize(new Dimension(165, 38));
+        periodeFacturesCombo.addActionListener(e -> appliquerRaccourciPeriodeFactures());
+
         dateDebutFacField = creerChampDate();
         dateFinFacField = creerChampDate();
 
@@ -313,6 +333,7 @@ public class FacturationPanel extends JPanel {
         resetBtn.addActionListener(e -> {
             rechercheFactureField.setText("");
             statutFilterCombo.setSelectedIndex(0);
+            periodeFacturesCombo.setSelectedIndex(0);
             dateDebutFacField.setText("");
             dateFinFacField.setText("");
             chargerFactures();
@@ -322,15 +343,20 @@ public class FacturationPanel extends JPanel {
                 FontAwesomeSolid.FILE_EXCEL, 14);
         exportExcelBtn.addActionListener(e -> exporterFacturesExcel());
 
-        filtres.add(rechercheFactureField);
-        filtres.add(statutFilterCombo);
-        filtres.add(label("Du :", 12, Font.PLAIN, TEXTE_CLAIR));
-        filtres.add(dateDebutFacField);
-        filtres.add(label("Au :", 12, Font.PLAIN, TEXTE_CLAIR));
-        filtres.add(dateFinFacField);
-        filtres.add(filtrerDateBtn);
-        filtres.add(resetBtn);
-        filtres.add(exportExcelBtn);
+        filtresLigne1.add(rechercheFactureField);
+        filtresLigne1.add(statutFilterCombo);
+        filtresLigne1.add(periodeFacturesCombo);
+        filtresLigne1.add(exportExcelBtn);
+
+        filtresLigne2.add(label("Du :", 12, Font.PLAIN, TEXTE_CLAIR));
+        filtresLigne2.add(dateDebutFacField);
+        filtresLigne2.add(label("Au :", 12, Font.PLAIN, TEXTE_CLAIR));
+        filtresLigne2.add(dateFinFacField);
+        filtresLigne2.add(filtrerDateBtn);
+        filtresLigne2.add(resetBtn);
+
+        filtres.add(filtresLigne1);
+        filtres.add(filtresLigne2);
 
         // Tableau
         facturesModele = new DefaultTableModel(new String[]{
@@ -374,6 +400,7 @@ public class FacturationPanel extends JPanel {
         rembourserBtn = bouton("Rembourser", ORANGE, Color.WHITE, FontAwesomeSolid.UNDO_ALT, 13);
         detailsBtn = bouton("Détails", BLEU, Color.WHITE, FontAwesomeSolid.EYE, 14);
         pdfFactureBtn = bouton("Facture PDF", new Color(16, 110, 88), Color.WHITE, FontAwesomeSolid.FILE_PDF, 14);
+        imprimerFactureBtn = bouton("Imprimer facture", new Color(80, 95, 110), Color.WHITE, FontAwesomeSolid.PRINT, 14);
         modifierBtn = bouton("Modifier", new Color(75, 110, 145), Color.WHITE, FontAwesomeSolid.EDIT, 13);
         annulerBtn = bouton("Annuler", ROUGE, Color.WHITE, FontAwesomeSolid.BAN, 13);
         BoutonModerne actualiserBtn = bouton("Actualiser", new Color(232, 238, 235), VERT_FONCE,
@@ -383,6 +410,7 @@ public class FacturationPanel extends JPanel {
         rembourserBtn.addActionListener(e -> enregistrerPaiement(true));
         detailsBtn.addActionListener(e -> ouvrirDetailsFacture());
         pdfFactureBtn.addActionListener(e -> genererFacturePdf());
+        imprimerFactureBtn.addActionListener(e -> imprimerFactureSelectionnee());
         modifierBtn.addActionListener(e -> modifierFacture());
         annulerBtn.addActionListener(e -> annulerFacture());
         actualiserBtn.addActionListener(e -> rafraichirTout());
@@ -391,6 +419,7 @@ public class FacturationPanel extends JPanel {
         boutons.add(rembourserBtn);
         boutons.add(detailsBtn);
         boutons.add(pdfFactureBtn);
+        boutons.add(imprimerFactureBtn);
         boutons.add(modifierBtn);
         boutons.add(annulerBtn);
         boutons.add(actualiserBtn);
@@ -540,9 +569,60 @@ public class FacturationPanel extends JPanel {
     // ==================== CHARGEMENT DONNÉES ====================
 
     public void rafraichirTout() {
+        mettreAJourBadgeConsultationsEnAttente();
         chargerDashboard();
         chargerFactures();
         chargerTransactions();
+    }
+
+    private void mettreAJourBadgeConsultationsEnAttente() {
+        if (nouvelleFactureBtn == null) return;
+        try {
+            int nbEnAttente = service.obtenirConsultationsNonFacturees().size();
+            if (nbEnAttente > 0) {
+                nouvelleFactureBtn.setText("Facturer une consultation (" + nbEnAttente + ")");
+                nouvelleFactureBtn.setCouleurBase(ORANGE);
+                nouvelleFactureBtn.setToolTipText(nbEnAttente
+                        + (nbEnAttente > 1 ? " consultations en attente de facturation"
+                                           : " consultation en attente de facturation"));
+            } else {
+                nouvelleFactureBtn.setText("Facturer une consultation");
+                nouvelleFactureBtn.setCouleurBase(VERT);
+                nouvelleFactureBtn.setToolTipText("Aucune consultation en attente de facturation");
+            }
+        } catch (Exception ignored) {
+            nouvelleFactureBtn.setText("Facturer une consultation");
+            nouvelleFactureBtn.setCouleurBase(VERT);
+        }
+    }
+
+    private void appliquerRaccourciPeriodeFactures() {
+        if (periodeFacturesCombo == null) return;
+        LocalDate aujourdhui = LocalDate.now();
+        int idx = periodeFacturesCombo.getSelectedIndex();
+        switch (idx) {
+            case 1 -> {
+                dateDebutFacField.setText(aujourdhui.format(DATE_FMT));
+                dateFinFacField.setText(aujourdhui.format(DATE_FMT));
+            }
+            case 2 -> {
+                dateDebutFacField.setText(aujourdhui.minusDays(6).format(DATE_FMT));
+                dateFinFacField.setText(aujourdhui.format(DATE_FMT));
+            }
+            case 3 -> {
+                dateDebutFacField.setText(aujourdhui.withDayOfMonth(1).format(DATE_FMT));
+                dateFinFacField.setText(aujourdhui.format(DATE_FMT));
+            }
+            case 4 -> {
+                dateDebutFacField.setText(aujourdhui.minusDays(29).format(DATE_FMT));
+                dateFinFacField.setText(aujourdhui.format(DATE_FMT));
+            }
+            default -> {
+                dateDebutFacField.setText("");
+                dateFinFacField.setText("");
+            }
+        }
+        chargerFactures();
     }
 
     private void chargerDashboard() {
@@ -706,6 +786,7 @@ public class FacturationPanel extends JPanel {
         boolean sel = f != null;
         detailsBtn.setEnabled(sel);
         pdfFactureBtn.setEnabled(sel);
+        imprimerFactureBtn.setEnabled(sel);
 
         if (!sel) {
             encaisserBtn.setEnabled(false);
@@ -881,6 +962,20 @@ public class FacturationPanel extends JPanel {
                     "Facture PDF", JOptionPane.INFORMATION_MESSAGE);
         } catch (Exception ex) {
             afficherErreur("Impossible de générer la facture PDF.", ex);
+        }
+    }
+
+    private void imprimerFactureSelectionnee() {
+        Facture f = obtenirFactureSelectionnee();
+        if (f == null) return;
+        try {
+            List<ActeRealise> actes = f.getConsultation() != null
+                    ? service.obtenirActesConsultation(f.getConsultation().getId())
+                    : List.of();
+            double paye = service.calculerMontantPaye(f.getId());
+            ImpressionUtil.imprimerFacture(f, actes, paye, this);
+        } catch (Exception ex) {
+            afficherErreur("Erreur lors de l'impression de la facture.", ex);
         }
     }
 
@@ -1143,7 +1238,7 @@ public class FacturationPanel extends JPanel {
     }
 
     private static class BoutonModerne extends JButton {
-        private final Color base;
+        private Color base;
         private final Color couleurTexte;
         private boolean survol;
 
@@ -1166,6 +1261,11 @@ public class FacturationPanel extends JPanel {
                 @Override public void mouseEntered(MouseEvent e) { survol = true; repaint(); }
                 @Override public void mouseExited(MouseEvent e) { survol = false; repaint(); }
             });
+        }
+
+        void setCouleurBase(Color base) {
+            this.base = base;
+            repaint();
         }
 
         @Override
